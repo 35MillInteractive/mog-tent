@@ -56,11 +56,52 @@ def sync(ctx,ini,original,names,enable):
     require(getpaths(ctx)[3]==expected,'Pivot verification failed')
     ctx.journal.pop(str(ini),None)
 
+def startup(ctx,enable):
+    # Follow Forever's primary profile selection. Never load into dualbox.
+    folder=normal(Path(ctx.ashita_dir)/'scripts')
+    script=normal(folder/'phoenixsolo.txt')
+    if not script.is_file():script=normal(folder/'xiforever.txt')
+    if not enable and not script.exists():return
+    raw=script.read_bytes()
+    lines=raw.splitlines(True)
+    marker=b'# MogTent managed startup'
+    load=b'/load MogCamp'
+    newline=b'\r\n' if b'\r\n' in raw else b'\n'
+    # Remove only managed lines, leaving user-written commands alone.
+    result=[]
+    owned=False
+    for line in lines:
+        if line.strip()==marker:
+            owned=True
+            continue
+        if not (owned and line.strip().lower()==load.lower()):
+            result.append(line)
+        owned=False
+    if enable:
+        require(not any(re.match(rb'^\s*/(?:addon\s+)?load\s+(?:mogsquare|mogdeck)\b',line,re.I) for line in result),
+                'MogSquare or MogDeck startup conflict')
+        if not any(re.match(rb'^\s*/load\s+mogcamp\b',line,re.I) for line in result):
+            pos=next((i+1 for i,line in enumerate(result) if line.strip().lower()==b'/load addons' and line.endswith(b'\n')),0)
+            if not pos and raw.startswith(b'\xef\xbb\xbf'):
+                pos=1
+                require(result[0].endswith(b'\n'),'Unexpected boot script format')
+            result[pos:pos]=[marker+newline,load+newline]
+    updated=b''.join(result)
+    if updated==raw:return
+    require(script.read_bytes()==raw,'Boot script changed while configuring Mog Tent')
+    ctx.backup_file(str(script))
+    tmp=script.with_name('mogtent-startup.tmp')
+    with tmp.open('xb') as f:f.write(updated)
+    os.replace(tmp,script)
+    require(script.read_bytes()==updated,'Startup verification failed')
+    ctx.journal.pop(str(script),None)
+
 def install(ctx):
     guard()
     home=Path(ctx.mod_dir)
     ash=Path(ctx.ashita_dir)
     srv=Path(ctx.server_dir)
+    require(srv.resolve()==(ash.parent/'server').resolve(),'MogCamp needs the standard sibling server and Ashita folders')
     game=normal(Path(ctx.game_dir))
     root,ini,original,names=getpaths(ctx)
     layers=[normal(root/n) for n in names if n.casefold()!=LAYER.casefold()]
@@ -127,6 +168,7 @@ def install(ctx):
             cloth=unpack(f'cloth{i}.art')
             for role,(_,num,_,digest) in [('body',body),('slope',slope)]:
                 stage(Path(f'{num}.DAT'),build(donor,role,cloth,key),digest)
+        startup(ctx,True)
         for dest in targets:
             source=Path(folder)/dest.name
             ctx.install_file(str(source),str(dest))
@@ -134,10 +176,11 @@ def install(ctx):
             ctx.state[str(dest)]=sha(dest.read_bytes())
     sync(ctx,ini,original,names,True)
     require(sha(Path(ctx.journal[str(nav)]['backup']).read_bytes())==meta['stocknav'],'Missing original nav')
-    ctx.log('Mog Tent 0.2.5 community playtest. Manual /load MogCamp, leave MogSquare unloaded.')
+    ctx.log('Mog Tent 0.2.5 community playtest. MogCamp startup configured.')
 def remove(ctx):
     guard()
     _,ini,original,names=getpaths(ctx)
+    startup(ctx,False)
     sync(ctx,ini,original,names,False)
 
 
