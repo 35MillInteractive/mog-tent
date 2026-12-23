@@ -2,19 +2,19 @@
 
 Pitch a furnished tent in South Gustaberg, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.2.5-B)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.2.5-B2)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version B (0.2.5.2 in Forever)
+## Version B2 (0.2.5.3 in Forever)
 
-Pack your tent and close the game and servers before using **Mods > Check for mod updates**. B replaces the oversized animated fire with a fixed flame mesh and removes floating glow effects across all seven styles. The previews below show the earlier lighting. The ramp, tent size, seating and collision are unchanged.
+Pack your tent and close the game and servers before using **Mods > Check for mod updates**. B2 keeps the fixed flame from B and restores a steady glow to all seven potion bottles. The cyan and violet highlights and light on the shelf are baked into the textures so they stay in place. They do not cast dynamic light. The previews below show the earlier lighting. The ramp, tent size, seating and collision are unchanged.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets up the overlay, server module and MogCamp startup automatically. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter **South Gustaberg**. The bundled plugin identifies itself as 0.2.3a. That is the plugin version. The tent package is 0.2.5.2.
+3. Start the server and game normally and enter **South Gustaberg**. The bundled plugin identifies itself as 0.2.3a. That is the plugin version. The tent package is 0.2.5.3.
 4. Stand on open, fairly level ground, idle and dismounted. Type a command below. When the mark appears, walk clear with your whole party within 45 seconds. If the approach fails, turn toward higher ground or move to flatter terrain away from enemies.
 5. Walk up the ramp and enter. Eligible squadmates take the five cushions in party order. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
 
@@ -53,4 +53,4 @@ The release includes the native **MogCamp.dll** Ashita plugin, a server Lua modu
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-The release passed terrain and squad replays plus clean install, upgrade, reapply, disable and rollback checks on disposable kit copies. Live client verification of version B is pending. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+The release passed terrain and squad replays plus clean install, upgrade, reapply, disable and rollback checks on disposable kit copies. Live client verification of version B2 is pending. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
