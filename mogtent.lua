@@ -146,7 +146,7 @@ local function publish(c,p,seats,gone)
                 end
             end
         end
-        local body=string.format('"source":"%s","tent":"0.2.12","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
+        local body=string.format('"source":"%s","tent":"0.2.13","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
             '"owner_inside":%s,"trouble":%s,"posture":"%s","mates":[%s],"moments":[%s],"end":true}',
             edition,text(g.owner),tostring(not gone),c.style.key,text(c.style[1]),c.deadline,
             tostring(inside),tostring(not gone and c.fled==true),posture,table.concat(mates,','),table.concat(g.moments,','))
