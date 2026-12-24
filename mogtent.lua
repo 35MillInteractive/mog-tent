@@ -146,7 +146,7 @@ local function publish(c,p,seats,gone)
                 end
             end
         end
-        local body=string.format('"source":"%s","tent":"0.2.9","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
+        local body=string.format('"source":"%s","tent":"0.2.10","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
             '"owner_inside":%s,"trouble":%s,"posture":"%s","mates":[%s],"moments":[%s],"end":true}',
             edition,text(g.owner),tostring(not gone),c.style.key,text(c.style[1]),c.deadline,
             tostring(inside),tostring(not gone and c.fled==true),posture,table.concat(mates,','),table.concat(g.moments,','))
@@ -216,7 +216,8 @@ local function hold(c,enable)
     if not enable then
         if c.follow and BotFollow==c.follow then BotFollow=c.followed end
         if c.pace and pace and pace.tick==c.pace then pace.tick=c.paced end
-        c.follow,c.followed,c.pace,c.paced,c.brains=nil,nil,nil,nil,nil
+        if c.move and BotMoveTo==c.move then BotMoveTo=c.moved end
+        c.follow,c.followed,c.pace,c.paced,c.brains,c.move,c.moved=nil,nil,nil,nil,nil,nil,nil
     elseif not c.follow and pace and type(pace.tick)=='function' and type(BotFollow)=='function'
         and type(BotMoveTo)=='function' and type(BotStop)=='function' and type(BotIsMoving)=='function' then
         local followed,paced,brains=BotFollow,pace.tick,{}
@@ -235,11 +236,25 @@ local function hold(c,enable)
             end)
             return paced(a,st,leader,follows,...)
         end
+        -- With Forever's camp at the ramp its brain would walk it back out to that spot.
+        local moved=BotMoveTo
+        c.move=function(id,x,y,z,...)
+            local ok,mine=pcall(function() if not c.door or not held(c,id) then return false end
+                local q=c.routes[id].spot
+                return (x-c.post.x)^2+(z-c.post.z)^2<4.3^2 or (q~=nil and (x-q.x)^2+(z-q.z)^2<1)
+            end)
+            if ok and mine then return true end
+            return moved(id,x,y,z,...)
+        end
+        c.moved=moved
+        BotMoveTo=c.move
         c.followed,c.paced=followed,paced
         BotFollow=c.follow
         pace.tick=c.pace
     end
 end
+-- This tent's own orders go past that answer.
+local function walk(c,...) return (c.moved or BotMoveTo)(...) end
 local function moving(a,r)
     if r.body then return BotIsMoving(a:getID()) end
     return a:isFollowingPath()
@@ -248,6 +263,8 @@ local function stop(a,r)
     if r.body then
         if r.walk and BotIsMoving(a:getID()) then BotStop(a:getID()) end
         if r.sat and a:getAnimation()==SIT then a:setAnimation(0) end
+        if r.spot and r.mind.campSpot==r.spot then r.mind.campSpot=nil end
+        r.spot=nil
         r.walk,r.sat,r.goal,r.points,r.pose,r.still=nil,nil,nil,nil,nil,nil
         return
     end
@@ -263,10 +280,12 @@ local function eligible(a,p,c)
         local b=c.brains and c.brains[a:getID()]
         local x,z=position(a,c.site)
         -- One far off, or with no way here, is Forever's to bring along as always.
-        return b~=nil and b.follows and b.at>=os.time()-4 and a:isAlive()
+        -- One that holds the camp at the ramp has a cushion too, until there is something to pull or fight.
+        local holds=b~=nil and c.door==true and b.st.mode=='follow' and not b.st.hunt and not b.st.markHold and not b.st.arenaTold
+        return b~=nil and (b.follows or holds) and b.at>=os.time()-4 and a:isAlive()
             and x*x+z*z<25^2 and (c.lost==nil or (c.lost[a:getID()] or 0)<os.time())
             and not b.st.pull and not b.st.markRun and not b.st.allyRecover
-            and a:getLocalVar('SQUAD_IDLE')==0 and a:getLocalVar('SQUAD_CAMP')==0 and a:getLocalVar('ADDON_OWNED')==0
+            and a:getLocalVar('SQUAD_IDLE')==0 and (holds or a:getLocalVar('SQUAD_CAMP')==0) and a:getLocalVar('ADDON_OWNED')==0
     end
     return a:getObjType()==xi.objType.TRUST and a:getLocalVar('SQUAD_ID')>0
         and a:getMaster() and a:getMaster():getID()==p:getID() and a:isAlive()
@@ -430,7 +449,7 @@ local function lead(a,r,c)
     if j~=r.goal or not BotIsMoving(id) then
         r.goal=j
         local q=pts[j]
-        local ok=BotMoveTo(id,q.x,q.y,q.z)
+        local ok=walk(c,id,q.x,q.y,q.z)
         if not ok and not pts[j+1] then r.walk=nil end
         return ok
     end
@@ -454,6 +473,43 @@ local function stride(npc)
     end
     c.striding=more or nil
     if more then npc:timer(200,stride) end
+end
+-- Forever's squad camp is one point on the ground, and the server knows no tent floor. On the tent that point, its mates
+-- (up to 4 yalms around it), its puller and what it brings would all stand under the deck. Then it moves to the ramp's foot.
+local function campHome(p,c)
+    c.door=nil
+    local squad=type(xi.squad)=='table' and xi.squad
+    if not squad or type(squad.campInfo)~='function' then return end
+    local k=squad.campInfo(p)
+    if type(k)~='table' or k.zone~=107 or type(k.x)~='number' or type(k.z)~='number' then c.post=nil;return end
+    local s=sites[c.site]
+    local dx,dz=k.x-s.x,k.z-s.z
+    local u,v=dx*s.cos+dz*s.sin,-dx*s.sin+dz*s.cos
+    if u*u+v*v<9.5^2 or (math.abs(u)<5.5 and v<0 and v>-(s.toe+4)) then
+        local zone,spot=p:getZone(),nil
+        for _,q in ipairs({{0,4.5},{0,6},{3,6},{-3,6},{0,8},{4,8},{-4,8}}) do
+            local x,z=world(s,q[1],-s.toe-q[2])
+            local g=zone:findClosestNavPoint({x=x,y=s.y+math.max(0,s.toe-5.5)*.25,z=z})
+            if g and (g.x-x)^2+(g.z-z)^2<.5^2 and math.abs(g.y-s.y)<6 then spot=g;break end
+        end
+        if not spot then
+            if not c.noDoor then c.noDoor=true;trace('camp stays, no ground at the ramp') end
+            return
+        end
+        trace(string.format('camp %.2f,%.2f to the ramp X=%.2f Y=%.2f Z=%.2f',u,v,spot.x,spot.y,spot.z))
+        k.x,k.y,k.z=spot.x,spot.y,spot.z
+        c.post={x=k.x,z=k.z}
+        -- Told on, as Forever does after its own camp move.
+        if type(squad.campApply)=='function' then
+            for _,a in ipairs(p:getPartyWithTrusts()) do
+                if a:getObjType()==xi.objType.TRUST and a:getLocalVar('SQUAD_ID')>0 and a:getMaster() and a:getMaster():getID()==p:getID() then pcall(squad.campApply,p,a) end
+            end
+        end
+        local marks=type(rawget(xi,'alliance'))=='table' and xi.alliance.marks
+        if type(marks)=='table' and type(marks.campPlaced)=='function' then pcall(marks.campPlaced,p) end
+        say(p,'Your squad camp is at the foot of the ramp now, so nobody ends up under the floor.')
+    end
+    c.door=c.post~=nil and c.post.x==k.x and c.post.z==k.z or nil
 end
 local function guide(p,c)
     local x,z=position(p,c.site)
@@ -515,6 +571,13 @@ local function guide(p,c)
             local held=r.pose and r.pose.SQUAD_IDLE_SIT==1 and r.still
             local quiet=held and (u-seat[1])^2+(v-seat[2])^2<.145^2
             local mind=r.body and c.brains[id].st
+            -- Named from the first step. It never settles for less on the way, and rests only there.
+            if r.body and c.door and (not r.spot or r.spot.stuck or mind.campSpot~=r.spot) then
+                local x,z=world(s,seat[1],seat[2])
+                local ok,tank=pcall(function() return xi.bots.campTank(a) end)
+                r.mind,r.spot=mind,{zone=107,cx=c.post.x,cz=c.post.z,x=x,y=a:getPos().y,z=z,tank=ok and tank and true or nil}
+                mind.campSpot,mind.campNear,mind.campStuck=r.spot,nil,0
+            end
             if r.body and dist>=.3^2 and p:getAnimation()~=REST then
                 -- First the cushion, then the rest: nobody low on MP kneels halfway up the ramp.
                 mind.stillSince=now
@@ -606,7 +669,7 @@ local function guide(p,c)
             end
         else
             local tx,tz=world(s,0,-16.5)
-            ok=BotMoveTo(a:getID(),tx,s.approach[44],tz)
+            ok=walk(c,a:getID(),tx,s.approach[44],tz)
             r.walk=ok and mode or nil
         end
     elseif q.near then
@@ -697,6 +760,11 @@ local function tick(npc)
     if p and p:getZoneID()==107 and camp.stale then
         if not pending and os.time()<camp.deadline then resync(p,camp) end
     elseif p and p:getZoneID()==107 and not pending then
+        local fine,oops=pcall(campHome,p,camp)
+        if not fine then
+            camp.door=nil
+            if not camp.homeErr then camp.homeErr=true;trace('camp '..tostring(oops):sub(1,120)) end
+        end
         local ok,why=pcall(guide,p,camp)
         if not ok then reset(camp,p,"error") end
         if not ok and not camp.err then camp.err=true;say(p,'Route paused. '..tostring(why):sub(1,90)) end
@@ -808,6 +876,7 @@ local function commit(p,old,new)
             error('model move unconfirmed')
         end
         camp.inside,camp.stale,camp.lift=nil,nil,nil
+        camp.post,camp.door,camp.noDoor=nil,nil,nil
         camp.site=new
         camp.routes={}
         camp.fled=nil

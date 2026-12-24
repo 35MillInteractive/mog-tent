@@ -2,11 +2,17 @@
 
 Pitch a furnished tent in South Gustaberg, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.2.9)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.2.10)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.2.9
+## Version 0.2.10
+
+- **Fixed: squad mates under the floor.** With Forever's own squad **Camp** set inside the tent, mates ran back to that spot at ground level and stood under the deck. The camp spot now moves to the foot of the ramp and tells you so. Your squad, its puller and the monsters it brings all stay on open ground.
+- **New: camp and cushions together.** With that camp on, squad mates that are characters come in and sit by the fire while you are in the tent. They get up again to pull or fight. Classic mates on v0.4.28 wait at the ramp.
+- **Fixed: bottle glows.** They were hidden inside the glass. Each one now shines on the front of its bottle, in that bottle's colour.
+
+From 0.2.9:
 
 - **New: the campfire gives off light.** It warms you, your squad and anyone else standing in the tent, flickers, and is stronger at night. It goes out when you pack. Too dark or too bright? See `/mogcamp light` below.
 - **Fixed: the lights.** Lantern, crystal, brazier, pot and bottle glows were floating on or outside the tent walls. Each one now sits on its own object inside, in all seven styles.
@@ -23,13 +29,13 @@ From 0.2.7:
 
 Tent size, floor, ramp, styles and [Squad Chatter](https://github.com/35MillInteractive/squad-chatter) camp talk are unchanged from 0.2.6. On Forever v0.5.7, use Squad Chatter 4.3.1 or newer. **This version passed our tests and still needs in-game confirmation.**
 
-**To update:** pack your tent, close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.2.9 first, then update Forever.
+**To update:** pack your tent, close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.2.10 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets up the overlay, server module and MogCamp startup automatically. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter **South Gustaberg**. The MogCamp startup message says 0.2.9.
+3. Start the server and game normally and enter **South Gustaberg**. The MogCamp startup message says 0.2.10.
 4. Stand on open, fairly level ground, idle and dismounted. Type a command below. When the mark appears, walk clear with your whole party within 45 seconds. If the approach fails, turn toward higher ground or move to flatter terrain away from enemies.
 5. Walk up the ramp and enter. Eligible squadmates take the five cushions in party order. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
 
@@ -69,4 +75,4 @@ The release includes the native **MogCamp.dll** Ashita plugin, a server Lua modu
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-The release passed terrain and squad replays, camp scenes with real squad mates on a Forever v0.5.7 test server, and clean install, upgrade, reapply, disable and rollback checks on disposable kit copies. Live client verification of versions 0.2.7 to 0.2.9 is pending. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+The release passed terrain and squad replays, camp scenes with real squad mates on a Forever v0.5.7 test server, and clean install, upgrade, reapply, disable and rollback checks on disposable kit copies. Live client verification of version 0.2.10 is pending. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
