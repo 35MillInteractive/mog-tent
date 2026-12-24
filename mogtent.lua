@@ -1,4 +1,4 @@
--- South Gustaberg playtest. Match with MC23A only.
+-- Private South Gustaberg trial. Match with MC23A only.
 require('modules/module_utils')
 local m=Module:new('mogtent_camera')
 local cmd={cmdprops={permission=0,parameters='s'}}
@@ -142,11 +142,11 @@ local function publish(c,p,seats,gone)
                 local seat=r and seats[r.slot]
                 if seat and a:getZoneID()==107 then
                     table.insert(mates,string.format('{"name":%s,"seat":"%s","station":"%s","seated":%s}',
-                        text(a:getPacketName()),seat[3],stations[seat[3]],tostring(r.pose~=nil and r.pose.SQUAD_IDLE_SIT==1)))
+                        text(r.body and a:getName() or a:getPacketName()),seat[3],stations[seat[3]],tostring(r.pose~=nil and r.pose.SQUAD_IDLE_SIT==1)))
                 end
             end
         end
-        local body=string.format('"source":"%s","tent":"0.2.6","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
+        local body=string.format('"source":"%s","tent":"0.2.7","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
             '"owner_inside":%s,"trouble":%s,"posture":"%s","mates":[%s],"moments":[%s],"end":true}',
             edition,text(g.owner),tostring(not gone),c.style.key,text(c.style[1]),c.deadline,
             tostring(inside),tostring(not gone and c.fled==true),posture,table.concat(mates,','),table.concat(g.moments,','))
@@ -194,7 +194,63 @@ end
 -- Seat order follows five centered-body marks. Local v points away from the entrance.
 local seats={{-1.997,-1.280,'packs'},{-1.906,1.007,'ledger'},{0.060,2.310,'rest'},{1.922,1.095,'tea'},{1.780,-1.123,'watch'}}
 local atan=math.atan2 or math.atan
+-- A mate can also be a character of its own: every mate on Forever v0.5, and v0.4.28's New mates.
+-- The server's own bot controls walk those. A friend, an invited bot or another player's mate never qualifies.
+local SIT,REST=47,33
+local function body(a,p)
+    if a:getObjType()~=xi.objType.PC or a:getID()==p:getID() then return false end
+    local ok,mine=pcall(function()
+        local mate,owner=xi.v2.member.cardOf(a)
+        return mate~=nil and owner==p:getID() and BotIsBot(a:getID())
+    end)
+    return ok and mine==true
+end
+local function held(c,id)
+    local r=c.routes[id]
+    return c.inside==true and r~=nil and r.body==true and r.lease>os.time()
+end
+-- Two calls are answered for a mate while it has a seat: "run after the owner", and the catch-up that would
+-- put a mate sitting a few yalms away behind its owner. Everything else its brain does stays its own.
+local function hold(c,enable)
+    local pace=type(xi.v2)=='table' and xi.v2.pace
+    if not enable then
+        if c.follow and BotFollow==c.follow then BotFollow=c.followed end
+        if c.pace and pace and pace.tick==c.pace then pace.tick=c.paced end
+        c.follow,c.followed,c.pace,c.paced,c.brains=nil,nil,nil,nil,nil
+    elseif not c.follow and pace and type(pace.tick)=='function' and type(BotFollow)=='function'
+        and type(BotMoveTo)=='function' and type(BotStop)=='function' and type(BotIsMoving)=='function' then
+        local followed,paced,brains=BotFollow,pace.tick,{}
+        c.brains=brains
+        c.follow=function(id,target,...)
+            local ok,mine=pcall(function() return held(c,id) and target:getID()==c.owner end)
+            if ok and mine then return true end
+            return followed(id,target,...)
+        end
+        -- Its brain says here, once a second, whom it follows and whether it is free to.
+        c.pace=function(a,st,leader,follows,...)
+            pcall(function()
+                local id=a:getID()
+                brains[id]=leader and leader:getID()==c.owner and {st=st,follows=follows==true,at=os.time()} or nil
+                if held(c,id) then follows=false end
+            end)
+            return paced(a,st,leader,follows,...)
+        end
+        c.followed,c.paced=followed,paced
+        BotFollow=c.follow
+        pace.tick=c.pace
+    end
+end
+local function moving(a,r)
+    if r.body then return BotIsMoving(a:getID()) end
+    return a:isFollowingPath()
+end
 local function stop(a,r)
+    if r.body then
+        if r.walk and BotIsMoving(a:getID()) then BotStop(a:getID()) end
+        if r.sat and a:getAnimation()==SIT then a:setAnimation(0) end
+        r.walk,r.sat,r.goal,r.points,r.pose,r.still=nil,nil,nil,nil,nil,nil
+        return
+    end
     if r.walk and a:isFollowingPath() then a:clearPath() end
     r.walk=nil
     for k,v in pairs(r.pose or r.target or {}) do
@@ -202,7 +258,16 @@ local function stop(a,r)
     end
     r.pose,r.target,r.points,r.still=nil,nil,nil,nil
 end
-local function eligible(a,p)
+local function eligible(a,p,c)
+    if body(a,p) then
+        local b=c.brains and c.brains[a:getID()]
+        local x,z=position(a,c.site)
+        -- One far off, or with no way here, is Forever's to bring along as always.
+        return b~=nil and b.follows and b.at>=os.time()-4 and a:isAlive()
+            and x*x+z*z<25^2 and (c.lost==nil or (c.lost[a:getID()] or 0)<os.time())
+            and not b.st.pull and not b.st.markRun and not b.st.allyRecover
+            and a:getLocalVar('SQUAD_IDLE')==0 and a:getLocalVar('SQUAD_CAMP')==0 and a:getLocalVar('ADDON_OWNED')==0
+    end
     return a:getObjType()==xi.objType.TRUST and a:getLocalVar('SQUAD_ID')>0
         and a:getMaster() and a:getMaster():getID()==p:getID() and a:isAlive()
         and a:getLocalVar('SQUAD_IDLE')==0 and a:getLocalVar('SQUAD_CAMP')==0
@@ -225,25 +290,33 @@ local function idle(c,enable)
         c.idle=function(a,p,...)
             if c.inside and p and a and p:getID()==c.owner and a:getZoneID()==107 then
                 local r=c.routes[a:getID()]
-                if r and r.lease>os.time() and eligible(a,p) and not fighting(a) and not fighting(p) then return end
+                if r and r.lease>os.time() and eligible(a,p,c) and not fighting(a) and not fighting(p) then return end
             end
             return original(a,p,...)
         end
         fun.tick=c.idle
     end
 end
+-- One that left the party or the owner's side still gets up.
+local function standUp(id,r)
+    if not r.body then return end
+    local a=GetPlayerByID(id)
+    if a and a:getZoneID()==107 then stop(a,r) end
+end
 local function reset(c,p,why)
-    if not c.inside and not next(c.routes) then return end
+    if not c.inside and not next(c.routes) then return hold(c,false) end
     if c.inside and (why=='owner combat' or why=='party combat or aggro') then
         if not c.fled then moment(c,'trouble') end
         c.fled=true
     end
     c.inside,c.settled=false,nil
     idle(c,false)
+    hold(c,false)
+    for id,r in pairs(c.routes) do pcall(standUp,id,r) end
     if p then
         for _,a in ipairs(p:getPartyWithTrusts()) do
             local r=c.routes[a:getID()]
-            if r and a:getZoneID()==107 then stop(a,r) end
+            if r and not r.body and a:getZoneID()==107 then stop(a,r) end
         end
     end
     c.routes={}
@@ -292,11 +365,28 @@ local function sit(a,r,s,seat)
             math.sqrt((x-pos.x)^2+(z-pos.z)^2),a:getRotPos(),face,shown))
     end
 end
+-- The same quiet arrival for a character. Its sit is the game's own.
+local function settle(a,r,s)
+    r.points,r.goal=nil,nil
+    local pos=a:getPos()
+    local moved=r.still and (pos.x-r.still.x)^2+(pos.z-r.still.z)^2 or 0
+    if not r.still or moved>.045^2 then r.still={x=pos.x,z=pos.z,ticks=0} end
+    local st=r.still
+    st.ticks=math.min(10,st.ticks+1)
+    local face=math.floor(-atan(s.z-pos.z,s.x-pos.x)*128/math.pi)%256
+    if st.ticks==1 or math.abs((a:getRotPos()-face+128)%256-128)>3 then a:lookAt({x=s.x,y=s.y,z=s.z}) end
+    if st.ticks>=3 and a:getAnimation()==0 then
+        a:setAnimation(SIT)
+        r.sat=true
+        trace(string.format('sit %d slot=%d character facing=%d target=%d',a:getID(),r.slot,a:getRotPos(),face))
+    end
+    r.pose={SQUAD_IDLE_SIT=a:getAnimation()==SIT and 1 or 0}
+end
 local function route(s,x,z,seat,slot)
     local path={}
     local function add(u,v)
         local wx,wz=world(s,u,v)
-        table.insert(path,{x=wx,y=s.y+math.max(0,-v-5.5)*.25,z=wz})
+        table.insert(path,{x=wx,y=s.y+math.max(0,-v-5.5)*.25,z=wz,u=u,v=v})
     end
     local lane=slot==2 and .08 or (slot-3)*.18
     if z< -s.toe then add(lane,-s.toe) end
@@ -318,6 +408,53 @@ local function route(s,x,z,seat,slot)
     add(u,v)
     return path
 end
+-- Walk a character through the same points. Aim for the farthest one in plain sight of it, never across the fire.
+local function lead(a,r,c)
+    local u,v=position(a,c.site)
+    local pts=r.points
+    local j=r.goal or 1
+    while pts[j+1] do
+        local q,n=pts[j],pts[j+1]
+        local near=(u-q.u)^2+(v-q.v)^2<1.1^2
+        if v< -3.3 then
+            -- In file up the ramp and through the entrance.
+            if not near or q.v>=-3.01 then break end
+        else
+            local du,dv=n.u-u,n.v-v
+            local k=math.max(0,math.min(1,-(u*du+v*dv)/math.max(.001,du*du+dv*dv)))
+            if (u+k*du)^2+(v+k*dv)^2<1.34^2 and (u-q.u)^2+(v-q.v)^2>=.2^2 then break end
+        end
+        j=j+1
+    end
+    local id=a:getID()
+    if j~=r.goal or not BotIsMoving(id) then
+        r.goal=j
+        local q=pts[j]
+        local ok=BotMoveTo(id,q.x,q.y,q.z)
+        if not ok and not pts[j+1] then r.walk=nil end
+        return ok
+    end
+    return true
+end
+local function stride(npc)
+    local c=camp
+    if not c or npc:getID()~=c.id then return end
+    local more=false
+    if c.inside then
+        for id,r in pairs(c.routes) do
+            if r.body and r.walk=='enter' and r.points then
+                local a=GetPlayerByID(id)
+                if a and a:getZoneID()==107 and not a:isEngaged() then
+                    local ok=pcall(lead,a,r,c)
+                    if not ok then r.walk=nil end
+                    more=more or r.walk~=nil
+                end
+            end
+        end
+    end
+    c.striding=more or nil
+    if more then npc:timer(200,stride) end
+end
 local function guide(p,c)
     local x,z=position(p,c.site)
     local s,now=sites[c.site],os.time()
@@ -334,7 +471,7 @@ local function guide(p,c)
         if a:getZoneID()==107 and fighting(a) then return reset(c,p,'party combat or aggro') end
         if a:getID()~=p:getID() then
             index=index+1
-            if index<=5 and a:getZoneID()==107 and eligible(a,p) then
+            if index<=5 and a:getZoneID()==107 and eligible(a,p,c) then
                 slots[index]=a
                 seen[a:getID()]=index
             end
@@ -342,11 +479,12 @@ local function guide(p,c)
     end
     if not c.inside and not c.fled then moment(c,'entered') end
     c.inside=true
+    hold(c,true)
     for _,a in ipairs(party) do
         local r=c.routes[a:getID()]
         if r and seen[a:getID()]~=r.slot and a:getZoneID()==107 then stop(a,r) end
     end
-    for id,r in pairs(c.routes) do if seen[id]~=r.slot then c.routes[id]=nil end end
+    for id,r in pairs(c.routes) do if seen[id]~=r.slot then pcall(standUp,id,r);c.routes[id]=nil end end
     idle(c,next(slots)~=nil)
     local queue={}
     for slot=1,5 do
@@ -355,12 +493,16 @@ local function guide(p,c)
             local id,seat=a:getID(),seats[slot]
             local r=c.routes[id] or {slot=slot}
             c.routes[id]=r
+            if not r.lease and body(a,p) then
+                r.body=true
+                BotStop(id)
+            end
             r.lease=now+3
             local u,v=position(a,c.site)
             -- Only the player has reliable client collision Y. Trusts report ground Y even on deck.
             local deck=u*u+v*v<=5.5^2
             local ramp=v<=-4 and v>=-17.5 and math.abs(u)<1.5
-            if r.walk and not a:isFollowingPath() then
+            if r.walk and not moving(a,r) and not (r.body and r.walk=='enter' and now<r.untilAt) then
                 if r.walk=='approach' and (deck or ramp) then r.retry=now end
                 r.walk=nil
             end
@@ -372,7 +514,30 @@ local function guide(p,c)
             -- A transient follow-path flag alone is not a reason to stand a stationary mate.
             local held=r.pose and r.pose.SQUAD_IDLE_SIT==1 and r.still
             local quiet=held and (u-seat[1])^2+(v-seat[2])^2<.145^2
-            if deck and dist<(r.pose and .225 or .145)^2 and (quiet or r.walk or not a:isFollowingPath()) then
+            local mind=r.body and c.brains[id].st
+            if r.body and dist>=.3^2 and p:getAnimation()~=REST then
+                -- First the cushion, then the rest: nobody low on MP kneels halfway up the ramp.
+                mind.stillSince=now
+                if mind.resting and type(BotHeal)=='function' then
+                    mind.resting=nil
+                    BotHeal(id,false)
+                end
+            end
+            if r.body and (mind.resting or a:getAnimation()==REST or (mind.requestUntil or 0)>now or (mind.requestWalk or 0)>now
+                or (xi.bots and xi.bots.isCasting and xi.bots.isCasting(a))) then
+                -- Resting with its owner, casting or doing what it was asked comes first. It sits again after.
+                if r.sat and a:getAnimation()==SIT then a:setAnimation(0) end
+                r.walk,r.sat,r.goal,r.points,r.still=nil,nil,nil,nil,nil
+                r.pose={SQUAD_IDLE_SIT=(deck and dist<.3^2 and a:getAnimation()==REST) and 1 or 0}
+            elseif r.body and deck and dist<.3^2 and not moving(a,r) then
+                r.walk,r.failures=nil,0
+                settle(a,r,s)
+            elseif r.body then
+                if r.pose then stop(a,r) end
+                if not r.walk and now>=(r.retry or 0) then
+                    table.insert(queue,{a=a,r=r,u=u,v=v,near=deck or ramp,rank=deck and 1 or ramp and 2 or 3})
+                end
+            elseif deck and dist<(r.pose and .225 or .145)^2 and (quiet or r.walk or not a:isFollowingPath()) then
                 -- Finish the last waypoint before settling, even on short chords.
                 if not r.walk then r.failures=0;sit(a,r,s,seat) end
             else
@@ -409,9 +574,42 @@ local function guide(p,c)
     local d=q.near and math.sqrt((q.u-seats[r.slot][1])^2+(q.v-seats[r.slot][2])^2) or math.sqrt(q.u^2+(q.v+16.5)^2)
     r.failures=(r.mode==mode and d>=r.distance-.15) and math.min(4,(r.failures or 0)+1) or 0
     r.mode,r.distance=mode,d
+    if r.body and r.failures>=3 then
+        c.lost=c.lost or {}
+        c.lost[a:getID()]=now+12
+        trace(mode..' '..a:getID()..' no way, left to follow')
+        stop(a,r)
+        c.routes[a:getID()]=nil
+        return
+    end
     r.retry=now+math.min(20,(q.near and 1 or 3)*2^r.failures)
     local ok
-    if q.near then
+    if r.body then
+        -- Characters walk on the ground the server knows. The client draws the deck under them.
+        local y=a:getPos().y
+        local zone=p:getZone()
+        local function ground(pt)
+            local g=zone:findClosestNavPoint({x=pt.x,y=y,z=pt.z})
+            pt.y=g and g.y or y
+            return pt
+        end
+        r.goal=nil
+        r.untilAt=now+(q.near and 20 or 45)
+        if q.near then
+            r.points=route(s,q.u,q.v,seats[r.slot],r.slot)
+            for _,pt in ipairs(r.points) do ground(pt) end
+            r.walk=mode
+            ok=lead(a,r,c)
+            if not c.striding then
+                local npc=GetNPCByID(c.id)
+                if npc then c.striding=true;npc:timer(200,stride) end
+            end
+        else
+            local tx,tz=world(s,0,-16.5)
+            ok=BotMoveTo(a:getID(),tx,s.approach[44],tz)
+            r.walk=ok and mode or nil
+        end
+    elseif q.near then
         local path=route(s,q.u,q.v,seats[r.slot],r.slot)
         r.points={}
         for j,pt in ipairs(path) do r.points[j]=pt end
@@ -426,7 +624,7 @@ local function guide(p,c)
         aim(a,r)
         ok=a:pathTo(tx,s.approach[44],tz,0x09)
     end
-    if ok or a:isFollowingPath() then
+    if not r.body and (ok or a:isFollowingPath()) then
         r.walk=mode
         r.untilAt=now+(q.near and 20 or 45)
     end

@@ -180,7 +180,7 @@ def install(ctx):
             ctx.state[str(dest)]=sha(dest.read_bytes())
     sync(ctx,ini,original,names,True)
     require(sha(Path(ctx.journal[str(nav)]['backup']).read_bytes())==meta['stocknav'],'Missing original nav')
-    ctx.log('Mog Tent 0.2.6 community playtest. MogCamp startup configured.')
+    ctx.log('Mog Tent 0.2.7 community playtest. MogCamp startup configured.')
 def remove(ctx):
     guard()
     _,ini,original,names=getpaths(ctx)
