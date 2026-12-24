@@ -2,11 +2,19 @@
 
 Pitch a furnished tent in South Gustaberg, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.2.10)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.2.11)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.2.10
+## Version 0.2.11
+
+- **New: the Hungry Hearth.** Click the campfire to burn junk drops such as hides, horns and shells for Camp Points. It shows what it would take and asks first. You can also trade it just a few.
+- **New: camp stations.** Click the Cook for food, the Brewer for potions and medicine, or the Geologist for crystals. You pay with Camp Points. No crafting levels needed.
+- **New: the Camp Desk.** Choose which squad mate works which station. The tent remembers it.
+- **Station workers answer in party chat, in gold.** Upgrades from the Blacksmith and the Tanner come in a later version.
+- Use Squad Chatter 4.3.2 or newer with this version.
+
+From 0.2.10:
 
 - **Fixed: squad mates under the floor.** With Forever's own squad **Camp** set inside the tent, mates ran back to that spot at ground level and stood under the deck. The camp spot now moves to the foot of the ramp and tells you so. Your squad, its puller and the monsters it brings all stay on open ground.
 - **New: camp and cushions together.** With that camp on, squad mates that are characters come in and sit by the fire while you are in the tent. They get up again to pull or fight. Classic mates on v0.4.28 wait at the ramp.
@@ -27,17 +35,17 @@ From 0.2.7:
 - **Every squad mate gets a seat.** On v0.5.7 your mates are full characters. They now walk up the ramp, take their cushions and sit by the fire. The same goes for New mates on v0.4.28, who used to stand around.
 - **They stay themselves.** Mates rest when you `/heal`, get up for a fight and follow you when you leave. A mage low on MP takes its cushion first, then kneels there to rest.
 
-Tent size, floor, ramp, styles and [Squad Chatter](https://github.com/35MillInteractive/squad-chatter) camp talk are unchanged from 0.2.6. On Forever v0.5.7, use Squad Chatter 4.3.1 or newer. **This version passed our tests and still needs in-game confirmation.**
+Tent size, floor, ramp, styles and [Squad Chatter](https://github.com/35MillInteractive/squad-chatter) camp talk are unchanged from 0.2.6. On Forever v0.5.7, use Squad Chatter 4.3.2 or newer. **This version passed our tests and still needs in-game confirmation.**
 
-**To update:** pack your tent, close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.2.10 first, then update Forever.
+**To update:** pack your tent, close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.2.11 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets up the overlay, server module and MogCamp startup automatically. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter **South Gustaberg**. The MogCamp startup message says 0.2.10.
+3. Start the server and game normally and enter **South Gustaberg**. The MogCamp startup message says 0.2.11.
 4. Stand on open, fairly level ground, idle and dismounted. Type a command below. When the mark appears, walk clear with your whole party within 45 seconds. If the approach fails, turn toward higher ground or move to flatter terrain away from enemies.
-5. Walk up the ramp and enter. Eligible squadmates take the five cushions in party order. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
+5. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
 
 | Style | Command | Also accepts |
 |---|---|---|
@@ -53,6 +61,7 @@ Tent size, floor, ramp, styles and [Squad Chatter](https://github.com/35MillInte
 
 - `!mogtent move` marks a new location for the current style. Stand outside the old camp first.
 - `!mogtent cancel` cancels a pending mark.
+- `!mogtent points` shows your Camp Points. `!mogtent desk` opens the Camp Desk.
 - `/mogcamp light 150` sets the campfire's brightness, from 0 to 400. Normal is 100.
 - `!mogtent status` checks the active camp and requests a sync.
 - `!mogtent pack` removes the current tent once everyone is clear. Pack before switching styles, quitting or disabling the mod.

@@ -146,7 +146,7 @@ local function publish(c,p,seats,gone)
                 end
             end
         end
-        local body=string.format('"source":"%s","tent":"0.2.10","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
+        local body=string.format('"source":"%s","tent":"0.2.11","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
             '"owner_inside":%s,"trouble":%s,"posture":"%s","mates":[%s],"moments":[%s],"end":true}',
             edition,text(g.owner),tostring(not gone),c.style.key,text(c.style[1]),c.deadline,
             tostring(inside),tostring(not gone and c.fled==true),posture,table.concat(mates,','),table.concat(g.moments,','))
@@ -294,6 +294,417 @@ local function eligible(a,p,c)
 end
 local function fighting(a)
     return a:isEngaged() or a:hasEnmity() or a:getLocalVar('SQUAD_ATTACK_TARGET')~=0
+end
+-- Camp Points. Junk burns in the Hungry Hearth, points are spent at the stations, mates work them.
+-- Everything here is one number per character and one per mate, kept on the owner's character.
+local desk={}
+do
+local VAR,HOME,SEQ='MogTent_Points','MogTent_H','MogTent_Seq'
+-- The client writes a worker's line in gold when it ends like this. Without the plugin it is a normal party line.
+local GOLD='   '
+local MENU=146
+local JUNK={[856]={'Rabbit Hide',1},[768]={'Flint Stone',1},[882]={'Sheep Tooth',1},[834]={'Saruta Cotton',1},[841]={'Yagudo Feather',1},[847]={'Bird Feather',1},[926]={'Lizard Tail',2},[868]={'Pugil Scales',2},[880]={'Bone Chip',2},[884]={'Black Tiger Fang',3},[891]={'Bat Fang',3},[897]={'Scorpion Claw',3},[511]={'Goblin Mask',4},[852]={'Lizard Skin',4},[889]={'Beetle Shell',4},[858]={'Wolf Hide',5},[893]={'Giant Femur',5},[927]={'Coeurl Whisker',5},[896]={'Scorpion Shell',6},[2163]={'Imp Wing',6},[881]={'Crab Shell',8},[853]={'Raptor Skin',8},[954]={'Magic Pot Shard',8},[895]={'Ram Horn',10},[854]={'Cockatrice Skin',12},[1620]={'Taurus Horn',12},[1122]={'Wyvern Skin',12},[902]={'Demon Horn',12},[955]={'Golem Shard',20}}
+local GOODS={cook={{name='Snacks, 1-2 points',list={{id=4378,name='Selbina Milk',count=3,price=1,stack=12},{id=4409,name='Hard-boiled Egg',count=2,price=1,stack=12},{id=4405,name='Rice Ball',count=1,price=1,stack=12},{id=4371,name='Grilled Hare',count=1,price=1,stack=1},{id=4518,name='Sheep Jerky',count=1,price=1,stack=12},{id=4376,name='Meat Jerky',count=1,price=1,stack=12},{id=4422,name='Orange Juice',count=1,price=1,stack=1},{id=4493,name='Windurstian Tea',count=1,price=1,stack=1},{id=4410,name='Roast Mushroom',count=1,price=2,stack=12},{id=4423,name='Apple Juice',count=1,price=2,stack=1},{id=4442,name='Pineapple Juice',count=1,price=2,stack=1}}},{name='Meals, 3-7 points',list={{id=4381,name='Meat Mithkabob',count=1,price=3,stack=12},{id=4590,name='Salmon Rice Ball',count=1,price=3,stack=12},{id=4398,name='Fish Mithkabob',count=1,price=4,stack=12},{id=4424,name='Melon Juice',count=1,price=5,stack=1},{id=5718,name='Cream Puff',count=1,price=6,stack=12},{id=4416,name='Pea Soup',count=1,price=6,stack=1},{id=4420,name='Tomato Soup',count=1,price=6,stack=1},{id=5148,name='Squid Sushi',count=1,price=7,stack=12},{id=4558,name='Yagudo Drink',count=1,price=7,stack=1}}},{name='Feasts, 8-19 points',list={{id=5166,name='Coeurl Sub',count=1,price=8,stack=12},{id=4456,name='Boiled Crab',count=1,price=9,stack=12},{id=4517,name='Yellow Curry',count=1,price=10,stack=1},{id=4433,name='Dhalmel Stew',count=1,price=11,stack=1},{id=5174,name='Tavnazian Taco',count=1,price=12,stack=12},{id=5149,name='Sole Sushi',count=1,price=19,stack=12}}}},brewer={{name='Potions and ethers',list={{id=4112,name='Potion',count=1,price=3,stack=1},{id=4116,name='Hi-Potion',count=1,price=5,stack=1},{id=4120,name='X-Potion',count=1,price=8,stack=1},{id=4128,name='Ether',count=1,price=13,stack=1},{id=4132,name='Hi-Ether',count=1,price=20,stack=1},{id=4136,name='Super Ether',count=1,price=27,stack=1}}},{name='Medicine and supplies',list={{id=4148,name='Antidote',count=1,price=2,stack=12},{id=4166,name='Deodorizer',count=1,price=2,stack=12},{id=4150,name='Eye Drops',count=1,price=3,stack=12},{id=4154,name='Holy Water',count=1,price=3,stack=12},{id=4151,name='Echo Drops',count=1,price=4,stack=12},{id=4165,name='Silent Oil',count=1,price=6,stack=12},{id=4164,name='Prism Powder',count=1,price=7,stack=12},{id=4155,name='Remedy',count=1,price=10,stack=12}}}},geologist={{name='Crystals',list={{id=4096,name='Fire Crystal',count=3,price=2,stack=12},{id=4097,name='Ice Crystal',count=3,price=2,stack=12},{id=4098,name='Wind Crystal',count=3,price=2,stack=12},{id=4099,name='Earth Crystal',count=3,price=2,stack=12},{id=4100,name='Lightning Crystal',count=3,price=2,stack=12},{id=4101,name='Water Crystal',count=3,price=2,stack=12},{id=4102,name='Light Crystal',count=1,price=2,stack=12},{id=4103,name='Dark Crystal',count=1,price=2,stack=12}}}}}
+-- Beside its own furniture, in room units: across, and away from the entrance. slot: the cushion of who works there.
+local PLACES={
+    {key='hearth',name='Hungry Hearth',u=0,v=0},
+    {key='desk',name='Camp Desk',u=-1.90,v=2.80},
+    {key='geologist',name='Geologist',u=-3.25,v=1.76,slot=2},
+    {key='brewer',name='Brewer',u=0,v=3.55,slot=3},
+    {key='cook',name='Cook',u=3.08,v=1.92,slot=4},
+    {key='blacksmith',name='Blacksmith',u=3.17,v=-2.10,slot=5},
+    {key='tanner',name='Tanner',u=-3.18,v=-2.02,slot=1},
+}
+local STATION={}
+for _,q in ipairs(PLACES) do STATION[q.key]=q end
+local ORDER={'cook','brewer','geologist','blacksmith','tanner'}
+local HELLO={
+    cook={"Hungry? Have a look.","Something smells good, right? What'll it be?"},
+    brewer={"Careful, some of these are still warm.","Potions, ethers, medicine. What do you need?"},
+    geologist={"Crystals by the stack, all polished.","Need crystals? I sorted them by element."},
+    blacksmith={"I'm still setting up the anvil. Upgrades come soon."},
+    tanner={"I'm still stretching the hides. Upgrades come soon."},
+}
+local function points(p) return math.max(0,p:getCharVar(VAR)) end
+local function guarded(p,fun,...)
+    local ok,why=pcall(fun,p,...)
+    if not ok then trace('points '..tostring(why):sub(1,160));say(p,'That did not work. Nothing more was taken.') end
+end
+-- Who may use a point, and when. Asked again after every menu.
+local function able(p,quiet)
+    local why
+    if not camp or p:getID()~=camp.owner then why='This is not your camp.'
+    elseif pending or mark or camp.stale then why='The tent is still being set. Try again in a moment.'
+    elseif fighting(p) then why='Not during a fight.'
+    elseif not camp.inside then why='Step inside the tent first.' end
+    if why and not quiet then say(p,why) end
+    return why==nil
+end
+local function bytes(title,rows)
+    local n=#title+2
+    for _,r in ipairs(rows) do n=n+#r[1]+2 end
+    return n
+end
+-- One menu travels in 150 bytes. Longer lists go on behind More.
+local function menu(p,title,rows,back)
+    local pages,at={},1
+    while at<=#rows do
+        local page={}
+        while at<=#rows and #page<4 do
+            page[#page+1]=rows[at]
+            if bytes(title,page)+16>MENU then page[#page]=nil;break end
+            at=at+1
+        end
+        assert(#page>0,'menu row too long')
+        pages[#pages+1]=page
+    end
+    local visit=camp
+    local function show(n)
+        local list={}
+        local function row(label,fun)
+            list[#list+1]={label,function(q)
+                camp.busy=os.time()+60
+                q:timer(100,function(z)
+                    if camp~=visit then return end
+                    camp.busy=nil
+                    if fun and able(z) then guarded(z,fun) end
+                end)
+            end}
+        end
+        for _,r in ipairs(pages[n]) do row(r[1],r[2]) end
+        if n<#pages then row('More...',function() show(n+1) end) end
+        if n>1 then row('Back.',function() show(n-1) end) elseif back then row('Back.',back) end
+        camp.busy=os.time()+60
+        p:customMenu({title=title,options=list,onCancelled=function() if camp then camp.busy=nil end end})
+    end
+    show(1)
+end
+local function lines(p,head,list)
+    local text=head
+    for i,x in ipairs(list) do
+        local add=(i>1 and ', ' or ' ')..x
+        if #text+#add>125 then say(p,text);text=x else text=text..add end
+    end
+    say(p,text)
+end
+-- Mates --------------------------------------------------------------------------------------------------------
+local function mateId(a,p)
+    if a:getObjType()==xi.objType.TRUST then
+        local id=a:getLocalVar('SQUAD_ID')
+        if id>0 and a:getMaster() and a:getMaster():getID()==p:getID() then return id end
+    elseif body(a,p) then return (xi.v2.member.cardOf(a)) end
+end
+local function mateOf(a,p)
+    local id=mateId(a,p)
+    if id then return id,a:getObjType()==xi.objType.TRUST and a:getPacketName() or a:getName() end
+end
+local function home(p,id,c)
+    c=c or camp
+    c.homes=c.homes or {}
+    if not c.homes[id] then c.homes[id]=p:getCharVar(HOME..id) end
+    return c.homes[id]
+end
+local function setHome(p,id,station)
+    local n=0
+    if station then
+        n=p:getCharVar(SEQ)+1
+        p:setCharVar(SEQ,n)
+        for i,k in ipairs(ORDER) do if k==station then n=n*10+i end end
+    end
+    p:setCharVar(HOME..id,n)
+    camp.homes=camp.homes or {}
+    camp.homes[id]=n
+    camp.busy=nil
+end
+local function stationOf(n) return n>0 and ORDER[n%10] or nil end
+-- Which cushion everyone gets. A mate's own station first, the newest assignment before an older one.
+-- Everyone else keeps the cushion they have, or that of their place in the party, or takes any that is left.
+desk.arrange=function(p,c,party)
+    local list,sign={},{}
+    for _,a in ipairs(party) do
+        if a:getID()~=p:getID() and #list<5 then
+            local id=mateId(a,p)
+            local e={id=a:getID(),home=id and home(p,id,c) or 0,own=#list+1}
+            list[#list+1]=e
+            sign[#sign+1]=e.id..':'..e.home
+        end
+    end
+    sign=table.concat(sign,' ')
+    if sign==c.sign then return end
+    local seat,taken={},{}
+    local function give(e,slot) if slot and not taken[slot] and not seat[e.id] then seat[e.id]=slot;taken[slot]=true end end
+    -- Nobody changes places while a menu is open.
+    local busy=c.busy and os.time()<c.busy and c.seatOf
+    if busy then for _,e in ipairs(list) do give(e,c.seatOf[e.id]) end end
+    local homes={}
+    for _,e in ipairs(list) do if e.home>0 then homes[#homes+1]=e end end
+    table.sort(homes,function(x,y) return x.home>y.home end)
+    for _,e in ipairs(homes) do give(e,STATION[stationOf(e.home)].slot) end
+    -- Nobody shuffles along when somebody leaves.
+    for _,e in ipairs(list) do give(e,c.seatOf and c.seatOf[e.id]) end
+    for _,e in ipairs(list) do give(e,e.own) end
+    for _,e in ipairs(list) do for slot=1,5 do give(e,slot) end end
+    c.seatOf=seat
+    c.sign=not busy and sign or nil
+    if not busy then c.settled=nil end
+end
+local function worker(p,key)
+    local slot=STATION[key].slot
+    for _,a in ipairs(p:getPartyWithTrusts()) do
+        if camp.seatOf and camp.seatOf[a:getID()]==slot and a:getZoneID()==107 and a:isAlive() then
+            local id,name=mateOf(a,p)
+            if id then return name,id end
+        end
+    end
+end
+local function speak(p,key,text)
+    local name=worker(p,key)
+    if name then p:printToPlayer(text..GOLD,xi.msg.channel.PARTY,name);return true end
+    say(p,'No one is working the '..STATION[key].name..' station right now. Go to the Camp Desk and assign someone here.')
+end
+-- Bag -----------------------------------------------------------------------------------------------------------
+local BAG=0 -- the main bag
+local function each(p,fun)
+    for slot=1,p:getContainerSize(BAG) do
+        local item=p:getStorageItem(BAG,slot,255)
+        if item then fun(item:getID(),item:getQuantity(),slot) end
+    end
+end
+local function have(p,want)
+    local n=0
+    each(p,function(id,qty) if id==want then n=n+qty end end)
+    return n
+end
+local function take(p,want,many)
+    local before,left=have(p,want),many
+    each(p,function(id,qty,slot)
+        if id==want and left>0 then
+            local n=math.min(qty,left)
+            if p:delItemAt(want,n,BAG,slot) then left=left-n end
+        end
+    end)
+    return math.max(0,before-have(p,want))
+end
+-- Hungry Hearth -------------------------------------------------------------------------------------------------
+local function worth(list)
+    local sum=0
+    for id,n in pairs(list) do sum=sum+n*JUNK[id][2] end
+    return sum
+end
+local function told(list)
+    local t={}
+    for id,n in pairs(list) do t[#t+1]={id=id,n=n} end
+    table.sort(t,function(x,y) local a,b=JUNK[x.id],JUNK[y.id];if a[2]~=b[2] then return a[2]>b[2] end return a[1]<b[1] end)
+    for i,x in ipairs(t) do t[i]=string.format('%s x%d (%d)',JUNK[x.id][1],x.n,x.n*JUNK[x.id][2]) end
+    return t
+end
+local function burn(p,list)
+    local got=0
+    for id,n in pairs(list) do
+        local gone=math.min(n,take(p,id,n))
+        if gone>0 then
+            p:setCharVar(VAR,points(p)+gone*JUNK[id][2])
+            got=got+gone*JUNK[id][2]
+        end
+    end
+    trace('burned for '..got..', now '..points(p))
+    if got==0 then return say(p,'The Hungry Hearth finds nothing to eat. Nothing was taken.') end
+    say(p,string.format('The Hungry Hearth crackles happily. +%d Camp Points. You have %d.',got,points(p)))
+end
+local function feed(p,list)
+    local sum=worth(list)
+    lines(p,'The Hungry Hearth would like:',told(list))
+    menu(p,string.format('Burn it for %d Camp Points?',sum),{
+        {'Yes, burn it.',function(q) burn(q,list) end},
+        {'No, keep it.'},
+    })
+end
+local function hearth(p)
+    local list={}
+    each(p,function(id,qty) if JUNK[id] then list[id]=(list[id] or 0)+qty end end)
+    if not next(list) then
+        return say(p,string.format('The Hungry Hearth eats junk drops like hides, horns and shells. You carry none. You have %d Camp Points.',points(p)))
+    end
+    feed(p,list)
+end
+-- Shops ---------------------------------------------------------------------------------------------------------
+local function cost(n) return n==1 and '1 point' or n..' points' end
+local function plural(g,n) return (n>1 and n..' ' or '')..g.name end
+local function buy(p,key,g,n)
+    local due,total,now=g.price*n,g.count*n,points(p)
+    if not worker(p,key) then return speak(p,key,'') end
+    if now<due then return speak(p,key,string.format("That's %s and you have %d. Feed the Hungry Hearth some junk first.",cost(due),now)) end
+    if p:getFreeSlotsCount()<math.ceil(total/g.stack) then return speak(p,key,'Your bag is full. Make some room and come back.') end
+    local before,left=have(p,g.id),total
+    p:setCharVar(VAR,now-due)
+    while left>0 do
+        local part=math.min(g.stack,left)
+        if not p:addItem(g.id,part) then break end
+        left=left-part
+    end
+    local got=have(p,g.id)-before
+    if got<total then
+        -- Pay only for what arrived.
+        p:setCharVar(VAR,now-math.ceil(due*math.max(0,got)/total))
+        trace('short delivery of '..g.id..' '..got..'/'..total)
+        if got<=0 then return speak(p,key,"I couldn't hand that over. You keep your points.") end
+    end
+    trace('sold '..g.id..' x'..got..' for '..(now-points(p))..', now '..points(p))
+    speak(p,key,string.format('Here you go: %s. You have %s left.',plural(g,got),cost(points(p))))
+end
+local shelf
+local function goods(p,key,g,back)
+    local rows={}
+    for _,n in ipairs(g.count==3 and {1,4} or g.stack>1 and {1,3,12/g.count} or {1,3,5}) do
+        rows[#rows+1]={string.format('%d for %s',g.count*n,cost(g.price*n)),function(q) buy(q,key,g,n) end}
+    end
+    menu(p,string.format('%s (you have %d)',g.name,points(p)),rows,back)
+end
+shelf=function(p,key,part)
+    local rows={}
+    for _,g in ipairs(part.list) do
+        rows[#rows+1]={string.format('%s: %d',plural(g,g.count),g.price),function(q) goods(q,key,g,function(z) shelf(z,key,part) end) end}
+    end
+    menu(p,part.name,rows,function(q) desk.shop(q,key) end)
+end
+desk.shop=function(p,key)
+    local rows={}
+    for _,part in ipairs(GOODS[key]) do rows[#rows+1]={part.name,function(q) shelf(q,key,part) end} end
+    rows[#rows+1]={'Show all prices',function(q)
+        for _,part in ipairs(GOODS[key]) do
+            local t={}
+            for _,g in ipairs(part.list) do t[#t+1]=string.format('%s %d',plural(g,g.count),g.price) end
+            lines(q,part.name..':',t)
+        end
+        desk.shop(q,key)
+    end}
+    menu(p,string.format('%s: %d Camp Points',STATION[key].name,points(p)),rows)
+end
+-- Camp Desk -----------------------------------------------------------------------------------------------------
+local function out(p)
+    local t={}
+    for _,a in ipairs(p:getPartyWithTrusts()) do
+        if a:getID()~=p:getID() then
+            local id,name=mateOf(a,p)
+            if id and #t<5 then t[#t+1]={id=id,name=name} end
+        end
+    end
+    return t
+end
+-- Every mate this player has, also those who stayed home.
+local function roster(p)
+    local t={}
+    local ok,all=pcall(function() return GetSquad(p:getID()) end)
+    for _,m in ipairs(ok and type(all)=='table' and all or {}) do if m.id and m.name then t[#t+1]={id=m.id,name=m.name} end end
+    return #t>0 and t or out(p)
+end
+local function assign(p,mate,key)
+    setHome(p,mate.id,key)
+    local title=STATION[key].name
+    trace('desk '..mate.id..' '..key)
+    local other
+    for _,m in ipairs(roster(p)) do
+        if m.id~=mate.id and stationOf(home(p,m.id))==key and (not other or home(p,m.id)>home(p,other.id)) then other=m end
+    end
+    if not other then
+        say(p,mate.name..' works as '..title..' from now on.')
+        return desk.open(p)
+    end
+    say(p,string.format('%s is also a %s. When both are here, %s goes first and %s covers a free station.',other.name,title,mate.name,other.name))
+    menu(p,'Who goes first as '..title..'?',{
+        {mate.name,desk.open},
+        {other.name,function(q)
+            setHome(q,other.id,key)
+            say(q,other.name..' goes first as '..title..'.')
+            desk.open(q)
+        end},
+    })
+end
+local function choose(p,key)
+    local mates,rows=out(p),{}
+    if #mates==0 then return say(p,'None of your squad is here. Call a mate first.') end
+    for _,m in ipairs(mates) do rows[#rows+1]={m.name,function(q) assign(q,m,key) end} end
+    menu(p,'Who works as '..STATION[key].name..'?',rows,desk.open)
+end
+desk.open=function(p)
+    local now=worker
+    local rows,t={},{}
+    for _,key in ipairs(ORDER) do
+        t[#t+1]=STATION[key].name..': '..(now(p,key) or 'nobody')
+        rows[#rows+1]={STATION[key].name,function(q) choose(q,key) end}
+    end
+    rows[#rows+1]={'Let them choose',function(q)
+        for _,m in ipairs(roster(q)) do if home(q,m.id)>0 then setHome(q,m.id) end end
+        say(q,'Your squad picks its own stations now.')
+    end}
+    lines(p,'At work now -',t)
+    menu(p,'Camp Desk: choose a station',rows)
+end
+-- The points themselves -----------------------------------------------------------------------------------------
+local function click(p,key)
+    if not able(p) then return end
+    if key=='hearth' then return hearth(p) end
+    if key=='desk' then return desk.open(p) end
+    local list=HELLO[key]
+    if speak(p,key,list[math.random(#list)]) and GOODS[key] then desk.shop(p,key) end
+end
+local function traded(p,key,trade)
+    -- Nothing leaves the bag here. The hearth asks first and takes it from the bag after a yes.
+    if not able(p) then return end
+    local junk,other,any={},false,false
+    for i=0,7 do
+        local id,n=trade:getItemId(i),trade:getSlotQty(i)
+        if id and id>0 and n and n>0 then
+            any=true
+            if JUNK[id] and id~=65535 then junk[id]=(junk[id] or 0)+n else other=true end
+        end
+    end
+    if key=='hearth' then
+        if other or not any then return say(p,'The Hungry Hearth only eats junk drops. You keep everything.') end
+        return feed(p,junk)
+    end
+    if key=='desk' then return say(p,'The Camp Desk takes no items. Click it to assign your squad.') end
+    if next(junk) and not other then return speak(p,key,'Junk goes in the Hungry Hearth. I only take points.') end
+    speak(p,key,(key=='cook' or key=='brewer') and "Keep it, I only take points. Click my station to see what I have." or "I can't upgrade anything yet. Hold on to it for now.")
+end
+desk.show=function(p,c)
+    c.points={}
+    local s=sites[c.site]
+    for _,q in ipairs(PLACES) do
+        local key=q.key
+        local x,z=world(s,q.u,q.v)
+        local ok,npc=pcall(function()
+            return assert(p:getZone():insertDynamicEntity({
+                objtype=xi.objType.NPC,name='MogPoint_'..key,packetName=q.name,
+                -- The game's own invisible examine point, so the furniture stays what you see.
+                look='0x00003200'..string.rep('0',32),
+                x=x,y=s.y,z=z,rotation=s.rot,widescan=0,releaseIdOnDisappear=true,
+                onTrigger=function(who) guarded(who,click,key) end,
+                onTrade=function(who,_,trade) guarded(who,traded,key,trade) end,
+            }))
+        end)
+        if ok then
+            npc:setLocalVar('MOGTENT_OWNER',c.owner)
+            c.points[key]=npc:getID()
+        else trace('point '..key..' '..tostring(npc):sub(1,100)) end
+    end
+end
+local function every(c,fun)
+    for _,q in ipairs(PLACES) do
+        local id=c.points and c.points[q.key]
+        local npc=id and GetNPCByID(id)
+        if npc and npc:getLocalVar('MOGTENT_OWNER')==c.owner and npc:getZoneID()==107 then fun(npc,q) end
+    end
+end
+desk.place=function(c,up)
+    local s=sites[c.site]
+    every(c,function(npc,q) local x,z=world(s,q.u,q.v);npc:setPos(x,s.y-up,z,s.rot) end)
+end
+desk.hide=function(c)
+    every(c,function(npc) npc:setStatus(xi.status.DISAPPEAR) end)
+    c.points=nil
+end
+desk.able,desk.points=able,points
 end
 -- Only suspend randomized idle wandering during a renewed tent reservation.
 -- The normal pose publisher, combat AI and all other parties stay active.
@@ -521,15 +932,15 @@ local function guide(p,c)
     end
     local party=p:getPartyWithTrusts()
     local slots,seen={},{}
-    local index=0
     if fighting(p) then return reset(c,p,'owner combat') end
+    desk.arrange(p,c,party)
     for _,a in ipairs(party) do
         if a:getZoneID()==107 and fighting(a) then return reset(c,p,'party combat or aggro') end
         if a:getID()~=p:getID() then
-            index=index+1
-            if index<=5 and a:getZoneID()==107 and eligible(a,p,c) then
-                slots[index]=a
-                seen[a:getID()]=index
+            local slot=c.seatOf and c.seatOf[a:getID()]
+            if slot and a:getZoneID()==107 and eligible(a,p,c) then
+                slots[slot]=a
+                seen[a:getID()]=slot
             end
         end
     end
@@ -731,6 +1142,7 @@ end
 local function hideRamp(c)
     local r=rampFor(c)
     if r then r:setStatus(xi.status.DISAPPEAR) end
+    desk.hide(c)
 end
 local function rampMatches(r,s)
     local a=r:getPos()
@@ -743,6 +1155,7 @@ local function place(c,up)
     if not npc or npc:getLocalVar('MOGTENT_OWNER')~=c.owner or not r then return end
     npc:setPos(s.ax,s.y-up,s.az,s.rot)
     r:setPos(s.rx,s.ry-up,s.rz,s.rot)
+    desk.place(c,up)
 end
 local function redraw(c)
     trace('redraw',sites[c.site])
@@ -847,6 +1260,7 @@ local function commit(p,old,new)
             if ramp then ramp:setStatus(xi.status.DISAPPEAR) end
             npc:setStatus(xi.status.DISAPPEAR);error('NPC setup failed') end
         camp={style=s.style,site=new,ramp=ramp:getID(),owner=p:getID(),id=npc:getID(),deadline=os.time()+DAY,routes={},retry=0,signal=listener()}
+        desk.show(p,camp)
         moment(camp,'pitched')
         publish(camp,p,seats)
         say(p,s.style[1]..' pitched for one full game day.')
@@ -878,6 +1292,8 @@ local function commit(p,old,new)
         camp.inside,camp.stale,camp.lift=nil,nil,nil
         camp.post,camp.door,camp.noDoor=nil,nil,nil
         camp.site=new
+        desk.place(camp,0)
+        camp.busy=nil
         camp.routes={}
         camp.fled=nil
         moment(camp,'moved')
@@ -961,6 +1377,8 @@ cmd.onTrigger=function(p,arg)
         if camp and camp.owner==p:getID() then request(p,camp.site,camp.site,false) end
         return
     end
+    if action=='points' then return say(p,string.format('You have %d Camp Points.',desk.points(p))) end
+    if action=='desk' then if desk.able(p) then desk.open(p) end return end
     local style=styles[aliases[action] or action]
     if style then
         if camp then return say(p,camp.style[1]..' is out. Use !mogtent pack before changing tents.') end
@@ -968,7 +1386,7 @@ cmd.onTrigger=function(p,arg)
     end
     if action=='' and camp then info(p);return end
     if action~='' and action~='pitch' and action~='move' and action~='pack' then
-        return say(p,'Use !mogtent [cozy|frost|briar|rose|bastok|windy|sandy] or status, move, cancel, pack.')
+        return say(p,'Use !mogtent [cozy|frost|briar|rose|bastok|windy|sandy] or status, move, cancel, pack, desk, points.')
     end
     if not camp and (action=='move' or action=='pack') then return say(p,'Pitch with !mogtent first.') end
     if camp and action=='pitch' then return info(p) end
