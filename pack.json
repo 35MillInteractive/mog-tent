@@ -1,0 +1,9 @@
+{
+  "id": "mogtent",
+  "name": "Mog Tent",
+  "version": "0.2.6",
+  "min_squadchatter": "4.3.0",
+  "description": "Written campfire scenes for the Mog Tent. No lore: nothing here is added to prompts away from camp.",
+  "detect": {"paths": ["Ashita/squadchatter-packs/mogtent/pack.json"]},
+  "scenes": ["camp.txt"]
+}

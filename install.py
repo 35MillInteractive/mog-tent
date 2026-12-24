@@ -117,7 +117,9 @@ def install(ctx):
     zone=normal(root/LAYER/REL)
     module=normal(srv/'modules/mogtent/mogtent.lua')
     plugin=normal(ash/'plugins/MogCamp.dll')
-    targets=[nav,zone,module,plugin]
+    # Campfire scenes for Squad Chatter. It only reads them when it is installed too.
+    scenes=[normal(ash/'squadchatter-packs/mogtent'/n) for n in meta['scenes']]
+    targets=[nav,zone,module,plugin,*scenes]
     for key,body,slope in meta['styles']:
         for mid,num,pin,digest in (body,slope):
             rel=f'ROM/156/{num}.DAT'
@@ -162,6 +164,8 @@ def install(ctx):
         stage(zone,build((game/REL).read_bytes(),'stage'),meta['client'])
         stage(module,(home/module.name).read_bytes(),meta['server'])
         stage(plugin,(home/plugin.name).read_bytes(),meta['plugin'])
+        for path in scenes:
+            stage(path,(home/path.name).read_bytes(),meta['scenes'][path.name])
         donor=(game/'ROM/156/85.DAT').read_bytes()
         require(sha(donor)==meta['donor'],'Original model changed')
         for i,(key,body,slope) in enumerate(meta['styles']):
@@ -176,7 +180,7 @@ def install(ctx):
             ctx.state[str(dest)]=sha(dest.read_bytes())
     sync(ctx,ini,original,names,True)
     require(sha(Path(ctx.journal[str(nav)]['backup']).read_bytes())==meta['stocknav'],'Missing original nav')
-    ctx.log('Mog Tent 0.2.5 B3 community playtest. MogCamp startup configured.')
+    ctx.log('Mog Tent 0.2.6 community playtest. MogCamp startup configured.')
 def remove(ctx):
     guard()
     _,ini,original,names=getpaths(ctx)

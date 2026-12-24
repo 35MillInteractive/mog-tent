@@ -102,6 +102,65 @@ local function trace(event,s)
         f:close()
     end)
 end
+-- Facts for Squad Chatter's Tale Keeper, one small local file. Never a line of dialogue or chat.
+-- No Squad Chatter beside this server when a tent is pitched: no file, nothing to read.
+local edition='standalone'
+local stations={packs='tanner',ledger='geologist',rest='brewer',tea='cook',watch='blacksmith'}
+local session,seq,moments=os.time(),0,0
+local function listener()
+    local f=io.open('../Ashita/addons/squadchatter/squadchatter.lua','rb')
+    if not f then return end
+    f:close()
+    return {moments={}}
+end
+local function moment(c,name)
+    local g=c.signal
+    if not g then return end
+    moments=moments+1
+    table.insert(g.moments,string.format('{"id":%d,"name":"%s","time":%d}',moments,name,os.time()))
+    if #g.moments>8 then table.remove(g.moments,1) end
+end
+local function text(s)
+    return '"'..tostring(s):gsub('[%c"\\]','')..'"'
+end
+-- Written when something changes, and every ten seconds so a reader can tell a live camp from an old file.
+local function publish(c,p,seats,gone)
+    local g=c.signal
+    if not g then return end
+    local ok,why=pcall(function()
+        local inside=not gone and p and c.inside==true
+        local posture='stand'
+        if inside then
+            local anim=p:getAnimation()
+            if anim==33 then posture='heal' elseif anim==47 or (anim>=63 and anim<=83) then posture='sit' end
+            g.owner=p:getName()
+        elseif p and not g.owner then g.owner=p:getName() end
+        local mates={}
+        if inside then
+            for _,a in ipairs(p:getPartyWithTrusts()) do
+                local r=c.routes[a:getID()]
+                local seat=r and seats[r.slot]
+                if seat and a:getZoneID()==107 then
+                    table.insert(mates,string.format('{"name":%s,"seat":"%s","station":"%s","seated":%s}',
+                        text(a:getPacketName()),seat[3],stations[seat[3]],tostring(r.pose~=nil and r.pose.SQUAD_IDLE_SIT==1)))
+                end
+            end
+        end
+        local body=string.format('"source":"%s","tent":"0.2.6","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
+            '"owner_inside":%s,"trouble":%s,"posture":"%s","mates":[%s],"moments":[%s],"end":true}',
+            edition,text(g.owner),tostring(not gone),c.style.key,text(c.style[1]),c.deadline,
+            tostring(inside),tostring(not gone and c.fled==true),posture,table.concat(mates,','),table.concat(g.moments,','))
+        local now=os.time()
+        if body==g.body and now-g.time<10 then return end
+        local f=assert(io.open('log/mogtent-signal.json','wb'))
+        seq=seq+1
+        f:write(string.format('{"v":1,"session":%d,"seq":%d,"time":%d,',session,seq,now)..body..'\n')
+        f:close()
+        g.body,g.time=body,now
+    end)
+    -- A signal may never disturb the camp itself.
+    if not ok and not g.err then g.err=true;trace('signal '..tostring(why):sub(1,120)) end
+end
 local function say(p,msg) trace(msg);p:printToPlayer('[Mog Tent] '..msg) end
 local function position(p,i)
     local a=p:getPos()
@@ -175,7 +234,11 @@ local function idle(c,enable)
 end
 local function reset(c,p,why)
     if not c.inside and not next(c.routes) then return end
-    c.inside=false
+    if c.inside and (why=='owner combat' or why=='party combat or aggro') then
+        if not c.fled then moment(c,'trouble') end
+        c.fled=true
+    end
+    c.inside,c.settled=false,nil
     idle(c,false)
     if p then
         for _,a in ipairs(p:getPartyWithTrusts()) do
@@ -259,6 +322,8 @@ local function guide(p,c)
     local x,z=position(p,c.site)
     local s,now=sites[c.site],os.time()
     if now>=c.deadline or not p:isAlive() or x*x+z*z>5.5^2 or math.abs(p:getPos().y-s.y)>.45 then
+        if now<c.deadline and p:isAlive() and (c.inside or c.fled) then moment(c,'left') end
+        c.fled=nil
         return reset(c,p,'off deck or expired')
     end
     local party=p:getPartyWithTrusts()
@@ -275,6 +340,7 @@ local function guide(p,c)
             end
         end
     end
+    if not c.inside and not c.fled then moment(c,'entered') end
     c.inside=true
     for _,a in ipairs(party) do
         local r=c.routes[a:getID()]
@@ -319,6 +385,17 @@ local function guide(p,c)
             end
         end
     end
+    -- Everyone who has a cushion is on it. After trouble this is the calm.
+    local down=true
+    for slot,a in pairs(slots) do
+        local r=c.routes[a:getID()]
+        if not (r.pose and r.pose.SQUAD_IDLE_SIT==1) then down=false end
+    end
+    if down and not c.settled then
+        c.settled=true
+        if c.fled then moment(c,'calm') elseif next(slots) then moment(c,'all_seated') end
+        c.fled=nil
+    end
     -- File from nearest to farthest on the ramp. This never changes a seat number.
     table.sort(queue,function(a,b)
         if a.rank~=b.rank then return a.rank<b.rank end
@@ -357,6 +434,35 @@ local function guide(p,c)
         string.format(' local=%.2f,%.2f dy=%.2f remaining=%.2f stalls=%d',q.u,q.v,a:getPos().y-s.y,d,r.failures))
 end
 local request
+-- A client drops its added floor whenever the zone loads. Only a request puts it back.
+local function lost(c)
+    if not c.stale then trace('floor lost, owner away or back in zone') end
+    reset(c,nil,'zone')
+    c.fled=nil
+    c.stale,c.tries,c.near,c.told,c.nextSync=true,0,nil,nil,os.time()+4
+end
+local function resync(p,c)
+    local now=os.time()
+    if now<c.nextSync then return end
+    c.nextSync=now+1
+    local x,z=position(p,c.site)
+    -- The client refuses beyond 48.
+    if x*x+z*z>44^2 then c.near=nil;return end
+    c.near=c.near or now
+    local ready=clear(p,c.site,0)
+    for _,a in pairs(p:getPartyWithTrusts()) do
+        -- It also refuses while anyone sits, rests or fights.
+        if a:getZoneID()==107 and (a:getAnimation()~=0 or a:getLocalVar('SQUAD_REST_SHOWN')>1) then ready=false end
+    end
+    if ready then
+        c.nextSync=now+8
+        return request(p,c.site,c.site,false,true)
+    end
+    if not c.told and (onSite(p,c.site) or now-c.near>=12) then
+        c.told=true
+        say(p,'The tent needs its floor set again. Stand clear of it with your squad up and out of combat.')
+    end
+end
 local function rampFor(c)
     local r=GetNPCByID(c.ramp)
     if r and r:getLocalVar('MOGTENT_OWNER')==c.owner and r:getZoneID()==107 then return r end
@@ -369,19 +475,40 @@ local function rampMatches(r,s)
     local a=r:getPos()
     return math.abs(a.x-s.rx)<.04 and math.abs(a.y-s.ry)<.04 and math.abs(a.z-s.rz)<.04 and r:getRotPos()==s.rot
 end
+-- With no floor the client may have settled both models on the terrain.
+-- Lift them slightly, then set them back, so it draws both positions again.
+local function place(c,up)
+    local s,npc,r=sites[c.site],GetNPCByID(c.id),rampFor(c)
+    if not npc or npc:getLocalVar('MOGTENT_OWNER')~=c.owner or not r then return end
+    npc:setPos(s.ax,s.y-up,s.az,s.rot)
+    r:setPos(s.rx,s.ry-up,s.rz,s.rot)
+end
+local function redraw(c)
+    trace('redraw',sites[c.site])
+    c.lift=2
+    place(c,.25)
+end
 local function tick(npc)
     if not camp or npc:getID()~=camp.id then return end
+    if camp.lift then
+        camp.lift=camp.lift-1
+        if camp.lift==0 then camp.lift=nil;place(camp,0) end
+    end
     if pending and os.time()-pending.time>8 then pending=nil end
     local p=GetPlayerByID(camp.owner)
-    if p and p:getZoneID()==107 and not pending then
+    if p and p:getZoneID()==107 and camp.stale then
+        if not pending and os.time()<camp.deadline then resync(p,camp) end
+    elseif p and p:getZoneID()==107 and not pending then
         local ok,why=pcall(guide,p,camp)
         if not ok then reset(camp,p,"error") end
         if not ok and not camp.err then camp.err=true;say(p,'Route paused. '..tostring(why):sub(1,90)) end
-    elseif not p or p:getZoneID()~=107 then reset(camp,nil,"zone") end
+    elseif not p or p:getZoneID()~=107 then lost(camp) end
     if os.time()>=camp.deadline then
         if not p or p:getZoneID()~=107 then
             hideRamp(camp)
             npc:setStatus(xi.status.DISAPPEAR)
+            moment(camp,'expired')
+            publish(camp,nil,seats,true)
             camp=nil
             return
         end
@@ -393,7 +520,14 @@ local function tick(npc)
             say(p,'The day is up. Walk clear with the party for safe removal.')
         end
     end
-    if camp then npc:timer(600,tick) end
+    if camp and not camp.last and os.time()>=camp.deadline-300 and os.time()<camp.deadline then
+        camp.last=true
+        moment(camp,'last_light')
+    end
+    if camp then
+        if p and p:getZoneID()==107 then publish(camp,p,seats) end
+        npc:timer(600,tick)
+    end
 end
 local function matched(npc,s)
     local a=npc:getPos()
@@ -404,12 +538,20 @@ local styles={
     rose={'Rosecourt',1268,1271}, bastok={'Bastok',1273,1274}, windy={'Windurst',1275,1283},
     sandy={"San d'Oria",1285,1286}
 }
+for key,style in pairs(styles) do style.key=key end
 local aliases={frostveil='frost',briarwood='briar',rosecourt='rose',bast='bastok',windurst='windy',sandoria='sandy',["san_d'oria"]='sandy',san='sandy'}
 local function modelLook(id)
     return string.format('0x0000%02X%02X',id%256,math.floor(id/256))..string.rep('0',32)
 end
 local function commit(p,old,new)
-    if old==new then if camp then info(p) end return end
+    if old==new then
+        if not camp then return end
+        local back=camp.stale
+        camp.stale=nil
+        if back or clear(p,old,0) then redraw(camp) end
+        if back then return say(p,'Welcome back. The tent floor is set.') end
+        return info(p)
+    end
     local s=sites[new]
     if old==0 then
         local npc=p:getZone():insertDynamicEntity({
@@ -438,7 +580,9 @@ local function commit(p,old,new)
         if not ok then
             if ramp then ramp:setStatus(xi.status.DISAPPEAR) end
             npc:setStatus(xi.status.DISAPPEAR);error('NPC setup failed') end
-        camp={style=s.style,site=new,ramp=ramp:getID(),owner=p:getID(),id=npc:getID(),deadline=os.time()+DAY,routes={},retry=0}
+        camp={style=s.style,site=new,ramp=ramp:getID(),owner=p:getID(),id=npc:getID(),deadline=os.time()+DAY,routes={},retry=0,signal=listener()}
+        moment(camp,'pitched')
+        publish(camp,p,seats)
         say(p,s.style[1]..' pitched for one full game day.')
     else
         local npc=GetNPCByID(camp.id)
@@ -447,6 +591,8 @@ local function commit(p,old,new)
         if new==0 then
             hideRamp(camp)
             npc:setStatus(xi.status.DISAPPEAR)
+            moment(camp,os.time()>=camp.deadline and 'expired' or 'packed')
+            publish(camp,p,seats,true)
             camp=nil
             return say(p,'Packed up. Terrain restored.')
         end
@@ -463,14 +609,17 @@ local function commit(p,old,new)
             npc:setPos(b.ax,b.y,b.az,b.rot)
             error('model move unconfirmed')
         end
-        camp.inside=nil
+        camp.inside,camp.stale,camp.lift=nil,nil,nil
         camp.site=new
         camp.routes={}
+        camp.fled=nil
+        moment(camp,'moved')
+        publish(camp,p,seats)
         say(p,'Moved. The original timer is still running.')
     end
     info(p)
 end
-request=function(p,old,new,recover)
+request=function(p,old,new,recover,quiet)
     serial=serial+1
     local t=os.time()
     local owner=p:getID()
@@ -486,6 +635,13 @@ request=function(p,old,new,recover)
     local wrote=f:write(text..' END\n')
     if not f:close() or not wrote then say(p,'Local request failed.') return end
     pending={key=text,time=t}
+    -- An automatic floor request retries by itself and only speaks up when it keeps failing.
+    local function again(player)
+        if not camp or not camp.stale then return end
+        camp.tries=camp.tries+1
+        camp.nextSync=os.time()+math.min(30,3*2^camp.tries)
+        if camp.tries==3 then say(player,'The tent floor is still missing. Stand clear with your squad and use !mogtent status.') end
+    end
     local function poll(player)
         if not pending or pending.key~=text or player:getID()~=owner then return end
         local ack=io.open(root..'.ack','rb')
@@ -509,10 +665,12 @@ request=function(p,old,new,recover)
         elseif line==text..' 0 END' then
             pending=nil
             trace('ack refused '..text)
+            if quiet then return again(player) end
             say(player,recover and 'Recovery failed. Zone out, then use !mogtent status.' or 'Client refused. Check MogCamp output.')
         elseif os.time()>t+6 then
             pending=nil
             trace('timeout '..text)
+            if quiet then return again(player) end
             say(player,'Sync timeout. Check /load MogCamp and !mogtent status.')
             if not recover and old~=new then request(player,new,old,true) end
         else player:timer(250,poll) end
@@ -591,5 +749,11 @@ cmd.onTrigger=function(p,arg)
     p:timer(400,waitClear)
 end
 xi.module.registerCommand('mogtent',cmd)
+-- Nothing ticks in an empty zone, so the return itself is the only sure sign.
+m:addOverride('xi.zones.South_Gustaberg.Zone.onZoneIn',function(player,prevZone)
+    local cs=super(player,prevZone)
+    if camp and camp.owner==player:getID() then lost(camp) end
+    return cs
+end)
 return m
 
