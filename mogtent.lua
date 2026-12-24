@@ -146,7 +146,7 @@ local function publish(c,p,seats,gone)
                 end
             end
         end
-        local body=string.format('"source":"%s","tent":"0.2.11","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
+        local body=string.format('"source":"%s","tent":"0.2.12","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
             '"owner_inside":%s,"trouble":%s,"posture":"%s","mates":[%s],"moments":[%s],"end":true}',
             edition,text(g.owner),tostring(not gone),c.style.key,text(c.style[1]),c.deadline,
             tostring(inside),tostring(not gone and c.fled==true),posture,table.concat(mates,','),table.concat(g.moments,','))
@@ -303,7 +303,8 @@ local VAR,HOME,SEQ='MogTent_Points','MogTent_H','MogTent_Seq'
 -- The client writes a worker's line in gold when it ends like this. Without the plugin it is a normal party line.
 local GOLD='   '
 local MENU=146
-local JUNK={[856]={'Rabbit Hide',1},[768]={'Flint Stone',1},[882]={'Sheep Tooth',1},[834]={'Saruta Cotton',1},[841]={'Yagudo Feather',1},[847]={'Bird Feather',1},[926]={'Lizard Tail',2},[868]={'Pugil Scales',2},[880]={'Bone Chip',2},[884]={'Black Tiger Fang',3},[891]={'Bat Fang',3},[897]={'Scorpion Claw',3},[511]={'Goblin Mask',4},[852]={'Lizard Skin',4},[889]={'Beetle Shell',4},[858]={'Wolf Hide',5},[893]={'Giant Femur',5},[927]={'Coeurl Whisker',5},[896]={'Scorpion Shell',6},[2163]={'Imp Wing',6},[881]={'Crab Shell',8},[853]={'Raptor Skin',8},[954]={'Magic Pot Shard',8},[895]={'Ram Horn',10},[854]={'Cockatrice Skin',12},[1620]={'Taurus Horn',12},[1122]={'Wyvern Skin',12},[902]={'Demon Horn',12},[955]={'Golem Shard',20}}
+-- {name, points, per = how many of it for that, hand = only when it is traded in}
+local JUNK={[856]={'Rabbit Hide',1},[768]={'Flint Stone',1},[882]={'Sheep Tooth',1},[834]={'Saruta Cotton',1},[841]={'Yagudo Feather',1},[847]={'Bird Feather',1},[926]={'Lizard Tail',2},[868]={'Pugil Scales',2},[880]={'Bone Chip',2},[884]={'Black Tiger Fang',3},[891]={'Bat Fang',3},[897]={'Scorpion Claw',3},[511]={'Goblin Mask',4},[852]={'Lizard Skin',4},[889]={'Beetle Shell',4},[858]={'Wolf Hide',5},[893]={'Giant Femur',5},[927]={'Coeurl Whisker',5},[896]={'Scorpion Shell',6},[2163]={'Imp Wing',6},[881]={'Crab Shell',8},[853]={'Raptor Skin',8},[954]={'Magic Pot Shard',8},[895]={'Ram Horn',10},[854]={'Cockatrice Skin',12},[1620]={'Taurus Horn',12},[1122]={'Wyvern Skin',12},[902]={'Demon Horn',12},[955]={'Golem Shard',20},[501]={'Quadav Helm',1},[846]={'Insect Wing',1},[922]={'Bat Wing',1},[498]={'Yagudo Necklace',1},[888]={'Seashell',1},[510]={'Goblin Armor',2},[507]={'Goblin Mail',2},[508]={'Goblin Helm',2},[497]={'Gigas Socks',2},[499]={'Gigas Necklace',2},[953]={'Treant Bulb',2},[940]={'Revival Root',2},[596]={'Quadav Backplate',3},[925]={'Giant Stinger',3},[894]={'Beetle Jaw',3},[924]={'Fiend Blood',3},[920]={'Malboro Vine',4},[939]={'Hecteyes Eye',4},[1624]={'Bugbear Mask',4},[1118]={'Antican Pauldron',4},[1121]={'Antican Robe',4},[921]={'Ahriman Tears',4},[842]={'Giant Bird Feather',4},[916]={'Cactuar Needle',5},[923]={'Dryad Root',5},[1162]={'Tonberry Lantern',5},[1638]={'Moblin Mask',5},[2542]={'Goblin Mess Tin',5},[2543]={'Goblin Weel',5},[930]={'Beastman Blood',6},[1119]={'Tonberry Coat',6},[935]={'Ahriman Wing',6},[1631]={'Moblin Armor',6},[2504]={'Heavy Quadav Chestplate',6},[2505]={'Heavy Quadav Backplate',6},[2510]={'Orc Helmet',6},[2520]={'Yagudo Kote',6},[2652]={'Gigas Helm',6},[2653]={'Gigas Gauntlets',6},[2160]={'Troll Pauldron',6},[2161]={'Troll Vambrace',6},[2162]={'Mamool Ja Helmet',6},[2167]={'Lamian Armlet',6},[640]={'Copper Ore',1,per=6,hand=true},[641]={'Tin Ore',1,per=2,hand=true},[642]={'Zinc Ore',1,hand=true},[736]={'Silver Ore',2,hand=true},[643]={'Iron Ore',3,hand=true},[698]={'Ash Log',1,hand=true},[688]={'Arrowwood Log',1,per=5,hand=true},[689]={'Lauan Log',1,per=2,hand=true},[691]={'Maple Log',1,per=2,hand=true},[695]={'Willow Log',1,hand=true},[696]={'Yew Log',2,hand=true},[693]={'Walnut Log',2,hand=true},[697]={'Holly Log',3,hand=true},[912]={'Beehive Chip',1,per=2,hand=true},[936]={'Rock Salt',1,per=5,hand=true},[505]={'Sheepskin',1,hand=true},[857]={'Dhalmel Hide',4,hand=true},[861]={'Black Tiger Hide',5,hand=true},[859]={'Ram Skin',5,hand=true},[839]={'Crawler Cocoon',1,hand=true},[833]={'Moko Grass',1,per=4,hand=true},[817]={'Grass Thread',1,per=2,hand=true},[818]={'Cotton Thread',1,hand=true},[824]={'Grass Cloth',2,hand=true},[825]={'Cotton Cloth',3,hand=true},[816]={'Silk Thread',4,hand=true},[937]={'Animal Glue',1,hand=true},[928]={'Bomb Ash',3,hand=true},[637]={'Slime Oil',4,hand=true},[624]={'Pamtam Kelp',1,per=3,hand=true},[572]={'Herb Seeds',1,hand=true},[573]={'Vegetable Seeds',1,hand=true},[574]={'Fruit Seeds',1,hand=true},[575]={'Grain Seeds',1,hand=true},[606]={'Quadav Fetich Head',3,hand=true},[607]={'Quadav Fetich Torso',3,hand=true},[608]={'Quadav Fetich Arms',3,hand=true},[609]={'Quadav Fetich Legs',3,hand=true}}
 local GOODS={cook={{name='Snacks, 1-2 points',list={{id=4378,name='Selbina Milk',count=3,price=1,stack=12},{id=4409,name='Hard-boiled Egg',count=2,price=1,stack=12},{id=4405,name='Rice Ball',count=1,price=1,stack=12},{id=4371,name='Grilled Hare',count=1,price=1,stack=1},{id=4518,name='Sheep Jerky',count=1,price=1,stack=12},{id=4376,name='Meat Jerky',count=1,price=1,stack=12},{id=4422,name='Orange Juice',count=1,price=1,stack=1},{id=4493,name='Windurstian Tea',count=1,price=1,stack=1},{id=4410,name='Roast Mushroom',count=1,price=2,stack=12},{id=4423,name='Apple Juice',count=1,price=2,stack=1},{id=4442,name='Pineapple Juice',count=1,price=2,stack=1}}},{name='Meals, 3-7 points',list={{id=4381,name='Meat Mithkabob',count=1,price=3,stack=12},{id=4590,name='Salmon Rice Ball',count=1,price=3,stack=12},{id=4398,name='Fish Mithkabob',count=1,price=4,stack=12},{id=4424,name='Melon Juice',count=1,price=5,stack=1},{id=5718,name='Cream Puff',count=1,price=6,stack=12},{id=4416,name='Pea Soup',count=1,price=6,stack=1},{id=4420,name='Tomato Soup',count=1,price=6,stack=1},{id=5148,name='Squid Sushi',count=1,price=7,stack=12},{id=4558,name='Yagudo Drink',count=1,price=7,stack=1}}},{name='Feasts, 8-19 points',list={{id=5166,name='Coeurl Sub',count=1,price=8,stack=12},{id=4456,name='Boiled Crab',count=1,price=9,stack=12},{id=4517,name='Yellow Curry',count=1,price=10,stack=1},{id=4433,name='Dhalmel Stew',count=1,price=11,stack=1},{id=5174,name='Tavnazian Taco',count=1,price=12,stack=12},{id=5149,name='Sole Sushi',count=1,price=19,stack=12}}}},brewer={{name='Potions and ethers',list={{id=4112,name='Potion',count=1,price=3,stack=1},{id=4116,name='Hi-Potion',count=1,price=5,stack=1},{id=4120,name='X-Potion',count=1,price=8,stack=1},{id=4128,name='Ether',count=1,price=13,stack=1},{id=4132,name='Hi-Ether',count=1,price=20,stack=1},{id=4136,name='Super Ether',count=1,price=27,stack=1}}},{name='Medicine and supplies',list={{id=4148,name='Antidote',count=1,price=2,stack=12},{id=4166,name='Deodorizer',count=1,price=2,stack=12},{id=4150,name='Eye Drops',count=1,price=3,stack=12},{id=4154,name='Holy Water',count=1,price=3,stack=12},{id=4151,name='Echo Drops',count=1,price=4,stack=12},{id=4165,name='Silent Oil',count=1,price=6,stack=12},{id=4164,name='Prism Powder',count=1,price=7,stack=12},{id=4155,name='Remedy',count=1,price=10,stack=12}}}},geologist={{name='Crystals',list={{id=4096,name='Fire Crystal',count=3,price=2,stack=12},{id=4097,name='Ice Crystal',count=3,price=2,stack=12},{id=4098,name='Wind Crystal',count=3,price=2,stack=12},{id=4099,name='Earth Crystal',count=3,price=2,stack=12},{id=4100,name='Lightning Crystal',count=3,price=2,stack=12},{id=4101,name='Water Crystal',count=3,price=2,stack=12},{id=4102,name='Light Crystal',count=1,price=2,stack=12},{id=4103,name='Dark Crystal',count=1,price=2,stack=12}}}}}
 -- Beside its own furniture, in room units: across, and away from the entrance. slot: the cushion of who works there.
 local PLACES={
@@ -486,25 +487,36 @@ local function take(p,want,many)
     return math.max(0,before-have(p,want))
 end
 -- Hungry Hearth -------------------------------------------------------------------------------------------------
+local function value(id,n) return math.floor(n/(JUNK[id].per or 1))*JUNK[id][2] end
 local function worth(list)
     local sum=0
-    for id,n in pairs(list) do sum=sum+n*JUNK[id][2] end
+    for id,n in pairs(list) do sum=sum+value(id,n) end
     return sum
+end
+local function whole(list)
+    -- Cheap things burn in bundles. What does not fill a bundle stays in the bag.
+    local out,short={},nil
+    for id,n in pairs(list) do
+        local per=JUNK[id].per or 1
+        if n>=per then out[id]=n-n%per else short=string.format('%s: %d for %s',JUNK[id][1],per,JUNK[id][2]==1 and '1 point' or JUNK[id][2]..' points') end
+    end
+    return out,short
 end
 local function told(list)
     local t={}
     for id,n in pairs(list) do t[#t+1]={id=id,n=n} end
     table.sort(t,function(x,y) local a,b=JUNK[x.id],JUNK[y.id];if a[2]~=b[2] then return a[2]>b[2] end return a[1]<b[1] end)
-    for i,x in ipairs(t) do t[i]=string.format('%s x%d (%d)',JUNK[x.id][1],x.n,x.n*JUNK[x.id][2]) end
+    for i,x in ipairs(t) do t[i]=string.format('%s x%d (%d)',JUNK[x.id][1],x.n,value(x.id,x.n)) end
     return t
 end
 local function burn(p,list)
     local got=0
     for id,n in pairs(list) do
-        local gone=math.min(n,take(p,id,n))
+        n=math.min(n,have(p,id));n=n-n%(JUNK[id].per or 1)
+        local gone=n>0 and math.min(n,take(p,id,n)) or 0
         if gone>0 then
-            p:setCharVar(VAR,points(p)+gone*JUNK[id][2])
-            got=got+gone*JUNK[id][2]
+            p:setCharVar(VAR,points(p)+value(id,gone))
+            got=got+value(id,gone)
         end
     end
     trace('burned for '..got..', now '..points(p))
@@ -512,6 +524,9 @@ local function burn(p,list)
     say(p,string.format('The Hungry Hearth crackles happily. +%d Camp Points. You have %d.',got,points(p)))
 end
 local function feed(p,list)
+    local short
+    list,short=whole(list)
+    if not next(list) then return say(p,'The Hungry Hearth wants a bit more of that. '..short..'.') end
     local sum=worth(list)
     lines(p,'The Hungry Hearth would like:',told(list))
     menu(p,string.format('Burn it for %d Camp Points?',sum),{
@@ -521,9 +536,14 @@ local function feed(p,list)
 end
 local function hearth(p)
     local list={}
-    each(p,function(id,qty) if JUNK[id] then list[id]=(list[id] or 0)+qty end end)
+    local kept
+    each(p,function(id,qty)
+        -- Ore, logs and cloth may be meant for crafting: a click never offers to burn those.
+        if JUNK[id] and JUNK[id].hand then kept=true elseif JUNK[id] then list[id]=(list[id] or 0)+qty end
+    end)
     if not next(list) then
-        return say(p,string.format('The Hungry Hearth eats junk drops like hides, horns and shells. You carry none. You have %d Camp Points.',points(p)))
+        if kept then return say(p,string.format('You carry only crafting materials. Trade them to the Hungry Hearth if you want them burned. You have %d Camp Points.',points(p))) end
+        return say(p,string.format('The Hungry Hearth eats junk drops like hides, horns, shells and beastman gear. You carry none. You have %d Camp Points.',points(p)))
     end
     feed(p,list)
 end
@@ -651,16 +671,16 @@ end
 local function traded(p,key,trade)
     -- Nothing leaves the bag here. The hearth asks first and takes it from the bag after a yes.
     if not able(p) then return end
-    local junk,other,any={},false,false
+    local junk,other={},false
     for i=0,7 do
         local id,n=trade:getItemId(i),trade:getSlotQty(i)
         if id and id>0 and n and n>0 then
-            any=true
             if JUNK[id] and id~=65535 then junk[id]=(junk[id] or 0)+n else other=true end
         end
     end
     if key=='hearth' then
-        if other or not any then return say(p,'The Hungry Hearth only eats junk drops. You keep everything.') end
+        if not next(junk) then return say(p,'The Hungry Hearth only eats junk drops and simple crafting materials. You keep everything.') end
+        if other then say(p,'Some of that is not junk. The Hungry Hearth leaves it alone.') end
         return feed(p,junk)
     end
     if key=='desk' then return say(p,'The Camp Desk takes no items. Click it to assign your squad.') end
