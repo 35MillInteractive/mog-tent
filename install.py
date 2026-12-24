@@ -133,7 +133,9 @@ def install(ctx):
     for path in targets:
         entry=ctx.journal.get(str(path))
         if entry:
-            require(path.is_file() and sha(path.read_bytes())==entry['installed_sha'],'External edit at '+str(path))
+            # A Forever update puts its own South Gustaberg path file back. That is the original we patch from.
+            known={entry['installed_sha'],meta['stocknav']} if path==nav else {entry['installed_sha']}
+            require(path.is_file() and sha(path.read_bytes()) in known,'External edit at '+str(path))
             if path==nav:
                 require(entry['backup'] and sha(Path(entry['backup']).read_bytes())==meta['stocknav'],'No matching original nav backup')
         elif path==nav:
@@ -180,7 +182,7 @@ def install(ctx):
             ctx.state[str(dest)]=sha(dest.read_bytes())
     sync(ctx,ini,original,names,True)
     require(sha(Path(ctx.journal[str(nav)]['backup']).read_bytes())==meta['stocknav'],'Missing original nav')
-    ctx.log('Mog Tent 0.2.7 community playtest. MogCamp startup configured.')
+    ctx.log('Mog Tent 0.2.8 community playtest. MogCamp startup configured.')
 def remove(ctx):
     guard()
     _,ini,original,names=getpaths(ctx)
