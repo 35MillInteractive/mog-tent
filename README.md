@@ -1,12 +1,20 @@
 # Mog Tent
 
-Pitch a furnished tent in South Gustaberg, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
+Pitch a furnished tent in the starter fields of all three nations, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.2.17)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.3.0)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.2.17
+## Version 0.3.0
+
+- **New: camp in six starter fields.** West and East Ronfaure, North and South Gustaberg, West and East Sarutabaruta.
+- **The old test tent in South Gustaberg is gone.** A permanent tent from our first tests was still standing there. The update takes it away, and the mod no longer changes any zone or path file.
+- **Pack from anywhere.** Walked off to another field? `!mogtent pack` still works. Pack before you pitch a new tent.
+- **Clearer spots.** The tent refuses a place where a rock or cliff would stick through the floor or the ramp, and says so.
+- **Smaller download:** about 9 MB instead of 21.
+
+From 0.2.17:
 
 - **New: the fire flares up when you feed it** and lights up everyone around it for a few seconds.
 - **New: solid furniture.** You walk around the hearth and the stations instead of through them. If anything ever pushes you into the furniture, the tent puts you back on the rug.
@@ -72,14 +80,14 @@ From 0.2.7:
 
 Tent size, floor, styles and [Squad Chatter](https://github.com/35MillInteractive/squad-chatter) camp talk are unchanged from 0.2.6. Use Squad Chatter 4.3.3 or newer with this version. **This version passed our tests and still needs in-game confirmation.**
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.2.17 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.3.0 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets up the overlay, server module and MogCamp startup automatically. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter **South Gustaberg**. The MogCamp startup message says 0.2.17.
-4. Stand on open, fairly level ground, idle and dismounted. Type a command below. When the mark appears, walk clear with your whole party within 45 seconds. If the approach fails, turn toward higher ground or move to flatter terrain away from enemies.
+3. Start the server and game normally and enter one of the six fields: West or East Ronfaure, North or South Gustaberg, West or East Sarutabaruta. The MogCamp startup message says 0.3.0.
+4. Stand on open, fairly level ground, idle and dismounted. Type a command below. When the mark appears, walk clear with your whole party within 45 seconds. If the approach fails, turn toward higher ground or move to flatter terrain away from enemies, rocks and cliffs.
 5. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
 
 | Style | Command | Also accepts |
@@ -99,7 +107,7 @@ Tent size, floor, styles and [Squad Chatter](https://github.com/35MillInteractiv
 - `!mogtent points` shows your Camp Points. `!mogtent desk` opens the Camp Desk.
 - `/mogcamp light 150` sets the campfire's brightness, from 0 to 400. Normal is 100.
 - `!mogtent status` checks the active camp and requests a sync.
-- `!mogtent pack` removes the current tent once everyone is clear. Pack before switching styles, quitting or disabling the mod.
+- `!mogtent pack` removes the current tent once everyone is clear. It also works from another zone. Pack before switching styles, quitting or disabling the mod.
 
 ## Nation interiors
 
@@ -115,8 +123,8 @@ Check the ramp seam at different pitches, rotate the camera on the way down, and
 
 ## Compatibility and removal
 
-The release includes the native **MogCamp.dll** Ashita plugin, a server Lua module, original art and patches. Startup adds a marked `/load MogCamp` line to the primary Forever script and removes it on disable. The plugin coordinates runtime collision changes with your local server, and burns the campfire by filling one of the game's own light slots. If it doesn't recognise those slots, the tent works as before without the light. The installer checks the original zone, model files, mappings and navigation data, builds a Pivot overlay locally and backs up the server navigation file. No complete client DAT or navigation files are supplied. It also adds two small text files with campfire scenes for Squad Chatter. The installer uses 14 model slots, so other mods using those slots can conflict. A baseline or overlay mismatch means you should stop and check compatibility before proceeding.
+The release includes the native **MogCamp.dll** Ashita plugin, a server Lua module, original art and patches. Startup adds a marked `/load MogCamp` line to the primary Forever script and removes it on disable. The plugin coordinates runtime collision changes with your local server, and burns the campfire by filling one of the game's own light slots. If it doesn't recognise those slots, the tent works as before without the light. The installer checks the original model files and mappings and builds a Pivot overlay locally. Since 0.3.0 it changes no zone or navigation file; updating from an older version puts the original South Gustaberg navigation file back. No complete client DAT files are supplied. It also adds two small text files with campfire scenes for Squad Chatter. The installer uses 14 model slots, so other mods using those slots can conflict. A baseline or overlay mismatch means you should stop and check compatibility before proceeding.
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Every light of all seven tents and ramps was run with the game's own code in a test program. The release passed terrain and squad replays, camp scenes with real squad mates on a Forever v0.5.7 test server, and clean install, upgrade, reapply, disable and rollback checks on disposable kit copies. Version 0.2.17 also went through a full update and PLAY on a copy of a played world. Live client verification of version 0.2.17 is pending. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Every light of all seven tents and ramps was run with the game's own code in a test program. The release passed terrain and squad replays, camp scenes with real squad mates on a Forever v0.5.7 test server, and clean install, upgrade, reapply, disable and rollback checks on disposable kit copies. For version 0.3.0 the server picked 240 spots across the six fields, and each was tried on the real ground with the game's own movement code in a test program. It also went through a full update and PLAY on a copy of a played world. Live client verification of version 0.3.0 is pending. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.

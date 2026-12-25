@@ -1,16 +1,25 @@
--- Private South Gustaberg trial. Match with MC23A only.
+-- Mog Tent server side. Match with MC30A only.
 require('modules/module_utils')
 local m=Module:new('mogtent_camera')
 local cmd={cmdprops={permission=0,parameters='s'}}
 -- Two transaction slots, never fixed locations.
 local sites={}
 local camp,pending,mark
+-- Where a tent may stand: name, script name, and how far from the middle (x low, x high, z). The far east of North Gustaberg
+-- lies beyond what the game's ground grid can address with a number of its own.
+local fields={
+    [100]={'West Ronfaure','West_Ronfaure',-862,862,782},
+    [101]={'East Ronfaure','East_Ronfaure',-862,862,782},
+    [106]={'North Gustaberg','North_Gustaberg',-1182,826,1182},
+    [107]={'South Gustaberg','South_Gustaberg',-782,782,902},
+    [115]={'West Sarutabaruta','West_Sarutabaruta',-662,662,922},
+    [116]={'East Sarutabaruta','East_Sarutabaruta',-702,702,902},
+}
 local function world(s,u,v)
     return s.x+s.cos*u-s.sin*v,s.z+s.sin*u+s.cos*v
 end
 local reasons={
     boundary='Too close to the zone edge. Move farther inland.',
-    reference='The test tent or its ramp is in the way. Move farther from it.',
     ground='No continuous walkable ground here. Move away from obstacles or ledges.',
     center='Ground height disagrees with your feet. Step onto open ground.',
     platform='Too much height change under the deck. Move off the slope.',
@@ -19,15 +28,14 @@ local reasons={
 }
 local function survey(p,turn)
     local a=p:getPos()
-    if not (math.abs(a.x)<782 and math.abs(a.z)<902 and math.abs(a.y)<508) then error('boundary',0) end
+    local field=fields[p:getZoneID()]
+    if not (field and a.x>field[3] and a.x<field[4] and math.abs(a.z)<field[5] and math.abs(a.y)<508) then error('boundary',0) end
     local rot=(p:getRotPos()+64+(turn or 0))%256
     local angle=-rot*math.pi/128
-    local s={x=a.x,z=a.z,rot=rot,cos=math.cos(angle),sin=math.sin(angle)}
+    local s={zone=p:getZoneID(),x=a.x,z=a.z,rot=rot,cos=math.cos(angle),sin=math.sin(angle)}
     local zone=p:getZone()
     local function sample(u,v)
         local x,z=world(s,u,v)
-        -- Avoid the separate reference tent and its ramp, including clearance.
-        if (x-237.8)^2+(z+258.3)^2<6.4^2 or (math.abs(x-237.8)<2.3 and z> -274.6 and z< -258) then error('reference',0) end
         local q=zone:findClosestNavPoint({x=x,y=a.y,z=z})
         if not q or not q.y or not ((q.x-x)^2+(q.z-z)^2<.18^2 and math.abs(q.y-a.y)<4) then error('ground',0) end
         return q.y
@@ -140,15 +148,15 @@ local function publish(c,p,seats,gone)
             for _,a in ipairs(p:getPartyWithTrusts()) do
                 local r=c.routes[a:getID()]
                 local seat=r and seats[r.slot]
-                if seat and a:getZoneID()==107 then
+                if seat and a:getZoneID()==c.zone then
                     table.insert(mates,string.format('{"name":%s,"seat":"%s","station":"%s","seated":%s}',
                         text(r.body and a:getName() or a:getPacketName()),seat[3],stations[seat[3]],tostring(r.pose~=nil and r.pose.SQUAD_IDLE_SIT==1)))
                 end
             end
         end
-        local body=string.format('"source":"%s","tent":"0.2.17","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
+        local body=string.format('"source":"%s","tent":"0.3.0","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":%d,"ends":%d,'..
             '"owner_inside":%s,"trouble":%s,"posture":"%s","mates":[%s],"said":[%s],"moments":[%s],"end":true}',
-            edition,text(g.owner),tostring(not gone),c.style.key,text(c.style[1]),c.deadline,
+            edition,text(g.owner),tostring(not gone),c.style.key,text(c.style[1]),c.zone,c.deadline,
             tostring(inside),tostring(not gone and c.fled==true),posture,table.concat(mates,','),table.concat(g.said or {},','),table.concat(g.moments,','))
         local now=os.time()
         if body==g.body and now-g.time<10 then return end
@@ -209,10 +217,11 @@ local function info(p)
     end
 end
 local function clear(p,old,new)
-    if p:getZoneID()~=107 or not p:isAlive() or p:isEngaged() or p:hasEnmity() or p:hasStatusEffect(xi.effect.MOUNTED) then return false end
+    local here=sites[new~=0 and new or old].zone
+    if p:getZoneID()~=here or not p:isAlive() or p:isEngaged() or p:hasEnmity() or p:hasStatusEffect(xi.effect.MOUNTED) then return false end
     if onSite(p,old) or onSite(p,new) then return false end
     for _,a in pairs(p:getPartyWithTrusts()) do
-        if a:getZoneID()==107 and (a:isEngaged() or not a:isAlive() or onSite(a,old) or onSite(a,new)) then return false end
+        if a:getZoneID()==here and (a:isEngaged() or not a:isAlive() or onSite(a,old) or onSite(a,new)) then return false end
     end
     return true
 end
@@ -483,7 +492,7 @@ end
 local function worker(p,key)
     local slot=STATION[key].slot
     for _,a in ipairs(p:getPartyWithTrusts()) do
-        if camp.seatOf and camp.seatOf[a:getID()]==slot and a:getZoneID()==107 and a:isAlive() then
+        if camp.seatOf and camp.seatOf[a:getID()]==slot and a:getZoneID()==camp.zone and a:isAlive() then
             local id,name=mateOf(a,p)
             if id then return name,id end
         end
@@ -926,7 +935,7 @@ local function every(c,fun)
     for _,q in ipairs(PLACES) do
         local id=c.points and c.points[q.key]
         local npc=id and GetNPCByID(id)
-        if npc and npc:getLocalVar('MOGTENT_OWNER')==c.owner and npc:getZoneID()==107 then fun(npc,q) end
+        if npc and npc:getLocalVar('MOGTENT_OWNER')==c.owner and npc:getZoneID()==c.zone then fun(npc,q) end
     end
 end
 desk.place=function(c,up)
@@ -951,7 +960,7 @@ local function idle(c,enable)
         local original=fun.tick
         c.original=original
         c.idle=function(a,p,...)
-            if c.inside and p and a and p:getID()==c.owner and a:getZoneID()==107 then
+            if c.inside and p and a and p:getID()==c.owner and a:getZoneID()==c.zone then
                 local r=c.routes[a:getID()]
                 if r and r.lease>os.time() and eligible(a,p,c) and not fighting(a) and not fighting(p) then return end
             end
@@ -961,10 +970,10 @@ local function idle(c,enable)
     end
 end
 -- One that left the party or the owner's side still gets up.
-local function standUp(id,r)
+local function standUp(id,r,zone)
     if not r.body then return end
     local a=GetPlayerByID(id)
-    if a and a:getZoneID()==107 then stop(a,r) end
+    if a and a:getZoneID()==zone then stop(a,r) end
 end
 local function reset(c,p,why)
     if not c.inside and not next(c.routes) then return hold(c,false) end
@@ -975,11 +984,11 @@ local function reset(c,p,why)
     c.inside,c.settled=false,nil
     idle(c,false)
     hold(c,false)
-    for id,r in pairs(c.routes) do pcall(standUp,id,r) end
+    for id,r in pairs(c.routes) do pcall(standUp,id,r,c.zone) end
     if p then
         for _,a in ipairs(p:getPartyWithTrusts()) do
             local r=c.routes[a:getID()]
-            if r and not r.body and a:getZoneID()==107 then stop(a,r) end
+            if r and not r.body and a:getZoneID()==c.zone then stop(a,r) end
         end
     end
     c.routes={}
@@ -1107,7 +1116,7 @@ local function stride(npc)
         for id,r in pairs(c.routes) do
             if r.body and r.walk=='enter' and r.points then
                 local a=GetPlayerByID(id)
-                if a and a:getZoneID()==107 and not a:isEngaged() then
+                if a and a:getZoneID()==c.zone and not a:isEngaged() then
                     local ok=pcall(lead,a,r,c)
                     if not ok then r.walk=nil end
                     more=more or r.walk~=nil
@@ -1125,7 +1134,7 @@ local function campHome(p,c)
     local squad=type(xi.squad)=='table' and xi.squad
     if not squad or type(squad.campInfo)~='function' then return end
     local k=squad.campInfo(p)
-    if type(k)~='table' or k.zone~=107 or type(k.x)~='number' or type(k.z)~='number' then c.post=nil;return end
+    if type(k)~='table' or k.zone~=c.zone or type(k.x)~='number' or type(k.z)~='number' then c.post=nil;return end
     local s=sites[c.site]
     local dx,dz=k.x-s.x,k.z-s.z
     local u,v=dx*s.cos+dz*s.sin,-dx*s.sin+dz*s.cos
@@ -1183,7 +1192,7 @@ local function aside(p,c)
         local id=a:getID()
         local u,v=position(a,c.site)
         local o=c.trail and c.trail[id]
-        if a:getZoneID()==107 and a:isAlive() and id~=p:getID() and body(a,p) and below(c,id,u,v) and a:isEngaged()
+        if a:getZoneID()==c.zone and a:isAlive() and id~=p:getID() and body(a,p) and below(c,id,u,v) and a:isEngaged()
             and not (xi.bots and xi.bots.isCasting and xi.bots.isCasting(a)) then
             local foe=a:getTarget()
             if foe and foe:isAlive() then
@@ -1232,10 +1241,10 @@ local function guide(p,c)
     if fighting(p) then return reset(c,p,'owner combat') end
     desk.arrange(p,c,party)
     for _,a in ipairs(party) do
-        if a:getZoneID()==107 and fighting(a) then return reset(c,p,'party combat or aggro') end
+        if a:getZoneID()==c.zone and fighting(a) then return reset(c,p,'party combat or aggro') end
         if a:getID()~=p:getID() then
             local slot=c.seatOf and c.seatOf[a:getID()]
-            if slot and a:getZoneID()==107 and eligible(a,p,c) then
+            if slot and a:getZoneID()==c.zone and eligible(a,p,c) then
                 slots[slot]=a
                 seen[a:getID()]=slot
             end
@@ -1246,9 +1255,9 @@ local function guide(p,c)
     hold(c,true)
     for _,a in ipairs(party) do
         local r=c.routes[a:getID()]
-        if r and seen[a:getID()]~=r.slot and a:getZoneID()==107 then stop(a,r) end
+        if r and seen[a:getID()]~=r.slot and a:getZoneID()==c.zone then stop(a,r) end
     end
-    for id,r in pairs(c.routes) do if seen[id]~=r.slot then pcall(standUp,id,r);c.routes[id]=nil end end
+    for id,r in pairs(c.routes) do if seen[id]~=r.slot then pcall(standUp,id,r,c.zone);c.routes[id]=nil end end
     idle(c,next(slots)~=nil)
     local queue={}
     for slot=1,5 do
@@ -1283,7 +1292,7 @@ local function guide(p,c)
             if r.body and c.door and (not r.spot or r.spot.stuck or mind.campSpot~=r.spot) then
                 local x,z=world(s,seat[1],seat[2])
                 local ok,tank=pcall(function() return xi.bots.campTank(a) end)
-                r.mind,r.spot=mind,{zone=107,cx=c.post.x,cz=c.post.z,x=x,y=a:getPos().y,z=z,tank=ok and tank and true or nil}
+                r.mind,r.spot=mind,{zone=c.zone,cx=c.post.x,cz=c.post.z,x=x,y=a:getPos().y,z=z,tank=ok and tank and true or nil}
                 mind.campSpot,mind.campNear,mind.campStuck=r.spot,nil,0
             end
             if r.body and dist>=.3^2 and p:getAnimation()~=REST then
@@ -1421,7 +1430,7 @@ local function resync(p,c)
     local ready=clear(p,c.site,0)
     for _,a in pairs(p:getPartyWithTrusts()) do
         -- It also refuses while anyone sits, rests or fights.
-        if a:getZoneID()==107 and (a:getAnimation()~=0 or a:getLocalVar('SQUAD_REST_SHOWN')>1) then ready=false end
+        if a:getZoneID()==c.zone and (a:getAnimation()~=0 or a:getLocalVar('SQUAD_REST_SHOWN')>1) then ready=false end
     end
     if ready then
         c.nextSync=now+8
@@ -1434,7 +1443,7 @@ local function resync(p,c)
 end
 local function rampFor(c)
     local r=GetNPCByID(c.ramp)
-    if r and r:getLocalVar('MOGTENT_OWNER')==c.owner and r:getZoneID()==107 then return r end
+    if r and r:getLocalVar('MOGTENT_OWNER')==c.owner and r:getZoneID()==c.zone then return r end
 end
 local function hideRamp(c)
     local r=rampFor(c)
@@ -1459,6 +1468,17 @@ local function redraw(c)
     c.lift=2
     place(c,.25)
 end
+-- The owner is in another zone, so there is no floor on any client. Only the models have to go.
+local function away(why)
+    lost(camp)
+    local npc=GetNPCByID(camp.id)
+    if npc and npc:getLocalVar('MOGTENT_OWNER')==camp.owner and npc:getZoneID()==camp.zone then npc:setStatus(xi.status.DISAPPEAR) end
+    hideRamp(camp)
+    moment(camp,why)
+    publish(camp,nil,seats,true)
+    trace('gone '..why)
+    camp=nil
+end
 local function tick(npc)
     if not camp or npc:getID()~=camp.id then return end
     if camp.lift then
@@ -1467,9 +1487,9 @@ local function tick(npc)
     end
     if pending and os.time()-pending.time>8 then pending=nil end
     local p=GetPlayerByID(camp.owner)
-    if p and p:getZoneID()==107 and camp.stale then
+    if p and p:getZoneID()==camp.zone and camp.stale then
         if not pending and os.time()<camp.deadline then resync(p,camp) end
-    elseif p and p:getZoneID()==107 and not pending then
+    elseif p and p:getZoneID()==camp.zone and not pending then
         local fine,oops=pcall(campHome,p,camp)
         if not fine then
             camp.door=nil
@@ -1482,15 +1502,10 @@ local function tick(npc)
         local ok,why=pcall(guide,p,camp)
         if not ok then reset(camp,p,"error") end
         if not ok and not camp.err then camp.err=true;say(p,'Route paused. '..tostring(why):sub(1,90)) end
-    elseif not p or p:getZoneID()~=107 then lost(camp) end
+    elseif not p or p:getZoneID()~=camp.zone then lost(camp) end
     if os.time()>=camp.deadline then
-        if not p or p:getZoneID()~=107 then
-            hideRamp(camp)
-            npc:setStatus(xi.status.DISAPPEAR)
-            moment(camp,'expired')
-            publish(camp,nil,seats,true)
-            camp=nil
-            return
+        if not p or p:getZoneID()~=camp.zone then
+            return away('expired')
         end
         if not pending and clear(p,camp.site,0) and os.time()>=camp.retry then
             camp.retry=os.time()+12
@@ -1505,7 +1520,7 @@ local function tick(npc)
         moment(camp,'last_light')
     end
     if camp then
-        if p and p:getZoneID()==107 then pcall(free,p,camp);publish(camp,p,seats) end
+        if p and p:getZoneID()==camp.zone then pcall(free,p,camp);publish(camp,p,seats) end
         npc:timer(600,tick)
     end
 end
@@ -1560,14 +1575,14 @@ local function commit(p,old,new)
         if not ok then
             if ramp then ramp:setStatus(xi.status.DISAPPEAR) end
             npc:setStatus(xi.status.DISAPPEAR);error('NPC setup failed') end
-        camp={style=s.style,site=new,ramp=ramp:getID(),owner=p:getID(),id=npc:getID(),deadline=os.time()+DAY,routes={},retry=0,signal=listener()}
+        camp={style=s.style,site=new,zone=s.zone,ramp=ramp:getID(),owner=p:getID(),id=npc:getID(),deadline=os.time()+DAY,routes={},retry=0,signal=listener()}
         desk.show(p,camp)
         moment(camp,'pitched')
         publish(camp,p,seats)
         say(p,s.style[1]..' pitched for one full game day.')
     else
         local npc=GetNPCByID(camp.id)
-        assert(npc and npc:getLocalVar('MOGTENT_OWNER')==p:getID() and npc:getZoneID()==107,'tent missing')
+        assert(npc and npc:getLocalVar('MOGTENT_OWNER')==p:getID() and npc:getZoneID()==camp.zone and (new==0 or s.zone==camp.zone),'tent missing')
         reset(camp,p,'switch')
         if new==0 then
             hideRamp(camp)
@@ -1612,7 +1627,8 @@ request=function(p,old,new,recover,quiet)
         local s=sites[id]
         return string.format('%.7f,%.7f,%.7f,%d,%.2f,%.2f',s.x,s.y,s.z,s.rot,s.left,s.right)
     end
-    local text=string.format('MC23A %d %d %d %s %s',t,owner,serial,pose(old),pose(new))
+    local zone=sites[new~=0 and new or old].zone
+    local text=string.format('MC30A %d %d %d %d %s %s',t,owner,serial,zone,pose(old),pose(new))
     trace((recover and 'recover ' or 'request ')..text,sites[new~=0 and new or old])
     local f=io.open(root..'.req','wb')
     if not f then say(p,'Could not open local sync file.') return end
@@ -1631,7 +1647,7 @@ request=function(p,old,new,recover,quiet)
         local ack=io.open(root..'.ack','rb')
         local line
         if ack then line=ack:read('*l');ack:close();if line then line=line:gsub('\r$','') end end
-        if player:getZoneID()~=107 then pending=nil;return end
+        if player:getZoneID()~=zone then pending=nil;return end
         if line==text..' 1 END' then
             pending=nil
             trace('ack verified '..text)
@@ -1650,7 +1666,7 @@ request=function(p,old,new,recover,quiet)
             pending=nil
             trace('ack refused '..text)
             if quiet then return again(player) end
-            say(player,recover and 'Recovery failed. Zone out, then use !mogtent status.' or 'Client refused. Check MogCamp output.')
+            say(player,recover and 'Recovery failed. Zone out, then use !mogtent status.' or 'No tent here. The line above says why.')
         elseif os.time()>t+6 then
             pending=nil
             trace('timeout '..text)
@@ -1663,9 +1679,16 @@ request=function(p,old,new,recover,quiet)
 end
 
 cmd.onTrigger=function(p,arg)
-    if p:getZoneID()~=107 then return say(p,'Mog Tent playtest is in South Gustaberg only.') end
     local action=string.lower(arg or '')
     if pending and os.time()-pending.time>8 then pending=nil end
+    local zone=p:getZoneID()
+    if camp and camp.owner==p:getID() and zone~=camp.zone then
+        local where=fields[camp.zone][1]
+        if action=='pack' then away('packed');return say(p,'Your tent in '..where..' is packed up.') end
+        if action~='points' then return say(p,'Your tent is still in '..where..'. Use !mogtent pack first. It works from here.') end
+    end
+    if action=='points' then return say(p,string.format('You have %d Camp Points.',desk.points(p))) end
+    if not fields[zone] then return say(p,'You can camp in East and West Ronfaure, North and South Gustaberg, and East and West Sarutabaruta.') end
     if mark and os.time()>=mark.untilAt then mark=nil end
     if mark then
         if mark.owner==p:getID() and action=='cancel' then mark=nil;return say(p,'Mark cancelled.') end
@@ -1678,7 +1701,6 @@ cmd.onTrigger=function(p,arg)
         if camp and camp.owner==p:getID() then request(p,camp.site,camp.site,false) end
         return
     end
-    if action=='points' then return say(p,string.format('You have %d Camp Points.',desk.points(p))) end
     if action=='desk' then if desk.able(p) then desk.open(p) end return end
     local style=styles[aliases[action] or action]
     if style then
@@ -1716,7 +1738,7 @@ cmd.onTrigger=function(p,arg)
     say(p,string.format('Marked X %.2f Z %.2f. Step clear with everyone within 45s. Approach X %.2f Z %.2f.',s.x,s.z,x,z))
     local function waitClear(player)
         if mark~=chosen then return end
-        if player:getID()~=chosen.owner or player:getZoneID()~=107 or camp~=chosen.before or
+        if player:getID()~=chosen.owner or player:getZoneID()~=s.zone or camp~=chosen.before or
            os.time()>=chosen.untilAt or pending or (camp and os.time()>=camp.deadline) or player:isEngaged() or player:hasEnmity() then
             mark=nil
             return say(player,'Mark expired or cancelled.')
@@ -1736,10 +1758,11 @@ cmd.onTrigger=function(p,arg)
 end
 xi.module.registerCommand('mogtent',cmd)
 -- Nothing ticks in an empty zone, so the return itself is the only sure sign.
-m:addOverride('xi.zones.South_Gustaberg.Zone.onZoneIn',function(player,prevZone)
-    local cs=super(player,prevZone)
-    if camp and camp.owner==player:getID() then lost(camp) end
-    return cs
-end)
+for _,field in pairs(fields) do
+    m:addOverride('xi.zones.'..field[2]..'.Zone.onZoneIn',function(player,prevZone)
+        local cs=super(player,prevZone)
+        if camp and camp.owner==player:getID() then lost(camp) end
+        return cs
+    end)
+end
 return m
-

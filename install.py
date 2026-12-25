@@ -2,7 +2,6 @@ from pathlib import Path
 import zlib, json, os, hashlib, tempfile, subprocess, re, configparser, struct
 
 LAYER='MogTent'
-REL='ROM/0/124.DAT'
 def require(test, message):
     if not test: raise RuntimeError(message)
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -96,6 +95,31 @@ def startup(ctx,enable):
     require(script.read_bytes()==updated,'Startup verification failed')
     ctx.journal.pop(str(script),None)
 
+def retire(ctx,root,srv,old):
+    # Up to 0.2.17 a permanent test tent stood in South Gustaberg: a zone file of ours and a path file with its walls.
+    # Both go. Only our own files are touched. A failed update brings them back.
+    zone=normal(root/LAYER/'ROM/0/124.DAT')
+    nav=normal(srv/'navmeshes/South_Gustaberg.nav')
+    entry=ctx.journal.get(str(zone))
+    if zone.is_file() and sha(zone.read_bytes()) in {entry['installed_sha'] if entry else None,*old['zone']}:
+        ctx.backup_file(str(zone))
+        zone.unlink()   # its folder stays: after a failed update the launcher copies the file back into it
+        ctx.log('The old test tent in South Gustaberg is gone.')
+    require(not zone.exists(),'External edit at '+str(zone))
+    entry=ctx.journal.get(str(nav))
+    if nav.is_file() and sha(nav.read_bytes()) in {entry['installed_sha'] if entry else None,old['nav']}:
+        source=Path(entry['backup']) if entry and entry['backup'] else None
+        require(source and source.is_file() and sha(source.read_bytes())==old['stocknav'],'No matching original nav backup')
+        ctx.backup_file(str(nav))
+        tmp=nav.with_name(nav.name+'.modnew')
+        tmp.write_bytes(source.read_bytes())
+        os.replace(tmp,nav)
+        require(sha(nav.read_bytes())==old['stocknav'],'Path file not restored')
+    # Any other path file came from Forever or from the player. It stays, and it is not ours any more.
+    for path in (zone,nav):
+        ctx.journal.pop(str(path),None)
+        ctx.state.pop(str(path),None)
+
 def install(ctx):
     guard()
     home=Path(ctx.mod_dir)
@@ -105,21 +129,13 @@ def install(ctx):
     game=normal(Path(ctx.game_dir))
     root,ini,original,names=getpaths(ctx)
     layers=[normal(root/n) for n in names if n.casefold()!=LAYER.casefold()]
-    require(all(p.is_relative_to(root) and not (p/REL).exists() for p in layers),'South Gustaberg overlay conflict')
-    for table,expected,size in [('VTABLE.DAT',1,1),('FTABLE.DAT',124,2)]:
-        for folder in layers+[game]:
-            src=folder/table
-            if src.is_file():
-                require(int.from_bytes(src.read_bytes()[207*size:208*size],'little')==expected,'Zone 107 mapping changed')
+    require(all(p.is_relative_to(root) for p in layers),'Unexpected overlay folder')
     meta=json.loads((home/'verified.json').read_text())
-    require(sha((game/REL).read_bytes())==meta['stock'],'South Gustaberg DAT changed')
-    nav=normal(srv/'navmeshes/South_Gustaberg.nav')
-    zone=normal(root/LAYER/REL)
     module=normal(srv/'modules/mogtent/mogtent.lua')
     plugin=normal(ash/'plugins/MogCamp.dll')
     # Campfire scenes for Squad Chatter. It only reads them when it is installed too.
     scenes=[normal(ash/'squadchatter-packs/mogtent'/n) for n in meta['scenes']]
-    targets=[nav,zone,module,plugin,*scenes]
+    targets=[module,plugin,*scenes]
     for key,body,slope in meta['styles']:
         for mid,num,pin,digest in (body,slope):
             rel=f'ROM/156/{num}.DAT'
@@ -133,27 +149,17 @@ def install(ctx):
     for path in targets:
         entry=ctx.journal.get(str(path))
         if entry:
-            # A Forever update puts its own South Gustaberg path file back. That is the original we patch from.
-            known={entry['installed_sha'],meta['stocknav']} if path==nav else {entry['installed_sha']}
-            require(path.is_file() and sha(path.read_bytes()) in known,'External edit at '+str(path))
-            if path==nav:
-                require(entry['backup'] and sha(Path(entry['backup']).read_bytes())==meta['stocknav'],'No matching original nav backup')
-        elif path==nav:
-            require(sha(nav.read_bytes())==meta['stocknav'],'Navigation baseline changed')
+            require(path.is_file() and sha(path.read_bytes())==entry['installed_sha'],'External edit at '+str(path))
         else:
             require(not path.exists(),'Other file at '+str(path))
     def unpack(name):
         return zlib.decompress((home/name).read_bytes())
-    def apply_patch(base,name):
-        delta=unpack(name+'.patch')
-        return (int.from_bytes((base+base)[:len(delta)],'little') ^ int.from_bytes(delta,'little')).to_bytes(len(delta),'little')
     def build(base,role,cloth=None,key=None):
         art=unpack(role+'.mesh')
         chunks=[]
         for kind,*args in meta[role]:
             if kind=='cloth': chunks.append(cloth)
             elif kind=='art': chunks.append(art[args[0]:sum(args)])
-            elif kind=='ground': chunks.append(apply_patch(base[args[0]:sum(args)],kind))
             else: chunks.append(base[kind:kind+args[0]])
         data=b''.join(chunks)
         return data.replace(b'mt_hearth       ',key.encode().ljust(16)) if key else data
@@ -161,9 +167,6 @@ def install(ctx):
         def stage(dest,data,pin):
             require(sha(data)==pin,'Build mismatch '+dest.name)
             (Path(folder)/dest.name).write_bytes(data)
-        original_nav=Path(ctx.journal[str(nav)]['backup']) if str(nav) in ctx.journal else nav
-        stage(nav,apply_patch(original_nav.read_bytes(),'navigation'),meta['nav'])
-        stage(zone,build((game/REL).read_bytes(),'stage'),meta['client'])
         stage(module,(home/module.name).read_bytes(),meta['server'])
         stage(plugin,(home/plugin.name).read_bytes(),meta['plugin'])
         for path in scenes:
@@ -174,6 +177,7 @@ def install(ctx):
             cloth=unpack(f'cloth{i}.art')
             for role,(_,num,_,digest) in [('body',body),('slope',slope)]:
                 stage(Path(f'{num}.DAT'),build(donor,role,cloth,key),digest)
+        retire(ctx,root,srv,meta['old'])
         startup(ctx,True)
         for dest in targets:
             source=Path(folder)/dest.name
@@ -181,8 +185,7 @@ def install(ctx):
             require(sha(dest.read_bytes())==sha(source.read_bytes()),'Copy mismatch')
             ctx.state[str(dest)]=sha(dest.read_bytes())
     sync(ctx,ini,original,names,True)
-    require(sha(Path(ctx.journal[str(nav)]['backup']).read_bytes())==meta['stocknav'],'Missing original nav')
-    ctx.log('Mog Tent 0.2.17 community playtest. MogCamp startup configured.')
+    ctx.log('Mog Tent 0.3.0 community playtest. MogCamp startup configured.')
 def remove(ctx):
     guard()
     _,ini,original,names=getpaths(ctx)
