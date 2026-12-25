@@ -2,18 +2,25 @@
 
 Pitch a furnished tent in South Gustaberg, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.2.15)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.2.17)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.2.15
+## Version 0.2.17
 
-- **New: upgrade your gear to +1 with Camp Points.** Trade one piece to a station, or click the station and pick one from your bag. Your squad mate names the price and asks first. It always works, and no crafting levels are needed.
+- **New: the fire flares up when you feed it** and lights up everyone around it for a few seconds.
+- **New: solid furniture.** You walk around the hearth and the stations instead of through them. If anything ever pushes you into the furniture, the tent puts you back on the rug.
+- **The camera stays inside the tent.** It could slip out through the cloth before.
+- **Fixed:** a mage backing away from a fight at the ramp could stop under the edge of the floor to cast.
+
+From 0.2.15:
+
+- **Upgrade your gear to +1 with Camp Points.** Trade one piece to a station, or click the station and pick one from your bag. Your squad mate names the price and asks first. It always works, and no crafting levels are needed.
   - **Blacksmith:** weapons, metal armor and shields
   - **Tanner:** leather, cloth and bone armor, capes and belts
   - **Geologist:** rings, earrings and necklaces
 - 1,415 pieces up to level 75, from 3 to 199 points. A crafter's name stays on the gear. Augmented, Rare and Exclusive items can't be upgraded.
-- **New supplies:** bolts and bullets at the Blacksmith, arrow quivers at the Tanner.
+- **Supplies:** bolts and bullets at the Blacksmith, arrow quivers at the Tanner.
 - **No more gaps in the firelight.** The light is now one closed layer right on the surface.
 - **More to say at the stations.** The tent has more lines of its own. With [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) and its AI on, your mates use their own words.
 - **Fixed on v0.5:** a healer could back up under the edge of the floor during a fight at the ramp.
@@ -65,13 +72,13 @@ From 0.2.7:
 
 Tent size, floor, styles and [Squad Chatter](https://github.com/35MillInteractive/squad-chatter) camp talk are unchanged from 0.2.6. Use Squad Chatter 4.3.3 or newer with this version. **This version passed our tests and still needs in-game confirmation.**
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.2.14 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.2.17 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets up the overlay, server module and MogCamp startup automatically. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter **South Gustaberg**. The MogCamp startup message says 0.2.15.
+3. Start the server and game normally and enter **South Gustaberg**. The MogCamp startup message says 0.2.17.
 4. Stand on open, fairly level ground, idle and dismounted. Type a command below. When the mark appears, walk clear with your whole party within 45 seconds. If the approach fails, turn toward higher ground or move to flatter terrain away from enemies.
 5. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
 
@@ -112,4 +119,4 @@ The release includes the native **MogCamp.dll** Ashita plugin, a server Lua modu
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Every light of all seven tents and ramps was run with the game's own code in a test program. The release passed terrain and squad replays, camp scenes with real squad mates on a Forever v0.5.7 test server, and clean install, upgrade, reapply, disable and rollback checks on disposable kit copies. Live client verification of version 0.2.15 is pending. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Every light of all seven tents and ramps was run with the game's own code in a test program. The release passed terrain and squad replays, camp scenes with real squad mates on a Forever v0.5.7 test server, and clean install, upgrade, reapply, disable and rollback checks on disposable kit copies. Version 0.2.17 also went through a full update and PLAY on a copy of a played world. Live client verification of version 0.2.17 is pending. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.

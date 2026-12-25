@@ -146,7 +146,7 @@ local function publish(c,p,seats,gone)
                 end
             end
         end
-        local body=string.format('"source":"%s","tent":"0.2.15","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
+        local body=string.format('"source":"%s","tent":"0.2.17","owner":%s,"camp":%s,"style":"%s","style_name":%s,"zone":107,"ends":%d,'..
             '"owner_inside":%s,"trouble":%s,"posture":"%s","mates":[%s],"said":[%s],"moments":[%s],"end":true}',
             edition,text(g.owner),tostring(not gone),c.style.key,text(c.style[1]),c.deadline,
             tostring(inside),tostring(not gone and c.fled==true),posture,table.concat(mates,','),table.concat(g.said or {},','),table.concat(g.moments,','))
@@ -172,6 +172,31 @@ local function onSite(p,i)
     if i==0 then return false end
     local u,v=position(p,i)
     return u*u+v*v<=36 or (math.abs(u)<=2 and v>=-16 and v<=-4.7)
+end
+-- The hearth and the furniture are solid (solid17.py draws the same line). Nobody walks into them, but a pull or a
+-- warp could still leave someone inside. Whoever stands in one at deck height goes back to the rug by the door.
+local front={{-2.35,-3.45},{-2.62,-2.95},{-2.6,-2.5},{-2.72,-1.95},{-3,-1.35},{-3.06,-0.18},{-2.87,0.93},{-2.54,2.22},{-2.44,2.38},{-1.27,2.38},{-1.05,3.3},{1.05,3.3},{1.27,2.38},{2.44,2.38},{2.54,2.22},{3.06,1.25},{3.05,-0.02},{2.95,-0.42},{2.95,-1.32},{2.84,-1.9},{2.38,-2.08},{2.33,-2.45},{2.58,-2.92},{2.35,-3.45}}
+local function inside(u,v)
+    if u*u+v*v<1 then return true end
+    if u*u+v*v>4.1^2 or v< -3.3 then return false end
+    local open,j=false,#front
+    for i=1,#front do
+        local a,b=front[i],front[j]
+        if (a[2]>v)~=(b[2]>v) and u<(b[1]-a[1])*(v-a[2])/(b[2]-a[2])+a[1] then open=not open end
+        j=i
+    end
+    return not open
+end
+local function free(p,c)
+    local s=sites[c.site]
+    if not s or c.stale or pending or not p:isAlive() or math.abs(p:getPos().y-s.y)>.25 or not inside(position(p,c.site)) then c.held=nil;return end
+    c.held=(c.held or 0)+1
+    if c.held<3 then return end
+    c.held=nil
+    local x,z=world(s,0,-2.72)
+    p:setPos(x,s.y,z,(s.rot+192)%256)
+    say(p,'You were stuck in the furniture. Back to the rug.')
+    trace('freed '..p:getID(),s)
 end
 local function info(p)
     if not camp then return say(p,'No camp. Face inward at the desired hearth and use !mogtent.') end
@@ -562,6 +587,16 @@ local function told(list)
     for i,x in ipairs(t) do t[i]=string.format('%s x%d (%d)',JUNK[x.id][1],x.n,value(x.id,x.n)) end
     return t
 end
+-- The tent plays 'mtfu' from its own model file: light and flames rise and settle in about three seconds.
+-- Only for show, so it never stops a feeding, and never twice at once.
+local flared=0
+local function flare()
+    if not camp or os.time()-flared<4 then return end
+    pcall(function()
+        local npc=GetNPCByID(camp.id)
+        if npc and npc:getStatus()~=xi.status.DISAPPEAR then npc:entityAnimationPacket('mtfu');flared=os.time() end
+    end)
+end
 local function burn(p,list)
     local got=0
     for id,n in pairs(list) do
@@ -574,6 +609,7 @@ local function burn(p,list)
     end
     trace('burned for '..got..', now '..points(p))
     if got==0 then return say(p,'The Hungry Hearth finds nothing to eat. Nothing was taken.') end
+    flare()
     say(p,string.format('The Hungry Hearth crackles happily. +%d Camp Points. You have %d.',got,points(p)))
 end
 local function feed(p,list)
@@ -1146,7 +1182,8 @@ local function aside(p,c)
     for _,a in ipairs(p:getPartyWithTrusts()) do
         local id=a:getID()
         local u,v=position(a,c.site)
-        if a:getZoneID()==107 and a:isAlive() and id~=p:getID() and body(a,p) and below(c,id,u,v) and a:isEngaged() and not BotIsMoving(id)
+        local o=c.trail and c.trail[id]
+        if a:getZoneID()==107 and a:isAlive() and id~=p:getID() and body(a,p) and below(c,id,u,v) and a:isEngaged()
             and not (xi.bots and xi.bots.isCasting and xi.bots.isCasting(a)) then
             local foe=a:getTarget()
             if foe and foe:isAlive() then
@@ -1154,9 +1191,11 @@ local function aside(p,c)
                 local fu,fv=position(foe,c.site)
                 local du,dv=u-fu,v-fv
                 local d=math.sqrt(du*du+dv*dv)
-                c.under[id]=n
+                local moving=BotIsMoving(id)
+                local back=moving and o~=nil and d>math.sqrt((o[1]-fu)^2+(o[2]-fv)^2)+.3
+                if back or not moving or n<=0 then c.under[id]=n end
                 -- Up close it belongs where the monster is.
-                if n>=2 and d>6 and fu*fu+fv*fv>7^2 then
+                if (back and n>=1 or not moving and n>=2) and d>6 and fu*fu+fv*fv>7^2 then
                     c.under[id]=-4
                     local zone=p:getZone()
                     local function try(turn,far)
@@ -1466,7 +1505,7 @@ local function tick(npc)
         moment(camp,'last_light')
     end
     if camp then
-        if p and p:getZoneID()==107 then publish(camp,p,seats) end
+        if p and p:getZoneID()==107 then pcall(free,p,camp);publish(camp,p,seats) end
         npc:timer(600,tick)
     end
 end
