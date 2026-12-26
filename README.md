@@ -2,16 +2,18 @@
 
 Pitch a furnished tent in 26 fields, from Ronfaure to Xarcabard and the Altepa deserts, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.3.4)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.3.7)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.3.4
+## Version 0.3.7
 
-- **Steadier set-up.** Squad mates close to the new tent hold still for the moment it goes up, so nobody steps into the way at the last second.
-- **Gets along with other squad mods.** A mod that gathers your squad around you can now ask the tent which mates are inside, and leave them on their cushions until you walk out.
+- **Your squad stays on the floor.** Mates no longer drop through it when they walk in or out, on any slope.
+- **The tent stays in sight.** You can see your camp from across the field, not just from close by.
+- **"Stay" works inside the tent.** A mate told to stay keeps standing on the floor when you walk out.
+- **New: the Mog Camp.** `!mogtent camp` sets up a small camp for tight spots: a fire, five cushions and all five stations, right on the ground. Nobody has to step aside. One camp at a time, tent or Mog Camp.
 
-Since 0.3.3 your squad also stays on the floor when it sits down. The tent stands in 26 fields:
+The tent and the Mog Camp stand in 26 fields:
 
 - Jugner Forest, Batallia Downs, Rolanberry Fields and Pashhow Marshlands
 - Sauromugue Champaign, Meriphataud Mountains and The Sanctuary of Zi'Tah
@@ -20,7 +22,7 @@ Since 0.3.3 your squad also stays on the floor when it sits down. The tent stand
 - West and East Ronfaure, North and South Gustaberg, West and East Sarutabaruta
 - La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula and Qufim Island
 
-**The tent does not protect you from monsters.** Many of these fields are dangerous. Look around before you set up camp.
+**Neither protects you from monsters.** Many of these fields are dangerous. Look around before you set up camp.
 
 Older versions are described on the [releases page](https://github.com/35MillInteractive/mog-tent/releases).
 
@@ -32,13 +34,13 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - **Camp Desk:** choose which squad mate works where.
 - **Camp talk** with [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) or newer.
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.3.4 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.3.7 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets everything up. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.3.4.
+3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.3.7.
 4. Stand on foot, face open and fairly level ground, and type a command below. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
 5. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
 
@@ -51,6 +53,7 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 | Bastok | `!mogtent bastok` | `bast` |
 | Windurst | `!mogtent windy` | `windurst` |
 | San d'Oria | `!mogtent sandy` | `sandoria`, `san` |
+| Mog Camp (small) | `!mogtent camp` | |
 
 **One tent at a time.** Camp lasts one Vana'diel day (57 minutes 36 seconds). Only the owner can change the camp.
 
@@ -79,7 +82,7 @@ Works with XI Forever Offline v0.4.28 and v0.5.7. Mog Tent installs a plugin for
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Version 0.3.4 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Version 0.3.7 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
 
 ## License
 
