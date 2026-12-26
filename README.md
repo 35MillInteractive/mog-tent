@@ -2,14 +2,15 @@
 
 Pitch a furnished tent in 26 fields, from Ronfaure to Xarcabard and the Altepa deserts, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.3.8)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.3.14)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.3.8
+## Version 0.3.14
 
-- **The Mog Camp's fire lights your squad.** Faces around the small camp now catch the firelight, like in the tent.
-- **Feed it and it flares up**, with the same tall flame as the tent's fire.
+- **A puff of smoke with bursting stars**, and a Moogle sound, when you set up, move or pack the tent or the Mog Camp.
+- **Firelight switch:** `/mogcamp fire off` and `/mogcamp fire on`, for the tent and the Mog Camp. It is on unless you turn it off.
+- **The Hungry Hearth takes more:** geodes and seven more monster drops, when you trade them in.
 - **The Mog Camp:** `!mogtent camp` sets up a small camp for tight spots: a fire, five cushions and all five stations, right on the ground. Nobody has to step aside. One camp at a time, tent or Mog Camp.
 
 The tent and the Mog Camp stand in 26 fields:
@@ -33,13 +34,13 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - **Camp Desk:** choose which squad mate works where.
 - **Camp talk** with [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) or newer.
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.3.8 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.3.14 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets everything up. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.3.8.
+3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.3.14.
 4. Stand on foot, face open and fairly level ground, and type a command below. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
 5. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
 
@@ -60,6 +61,7 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - `!mogtent cancel` stops a tent that is not up yet.
 - `!mogtent points` shows your Camp Points. `!mogtent desk` opens the Camp Desk.
 - `/mogcamp light 150` sets the campfire's brightness, from 0 to 400. Normal is 100.
+- `/mogcamp fire off` turns the firelight off, `/mogcamp fire on` turns it back on. The game remembers it.
 - `!mogtent status` checks the active camp and requests a sync.
 - `!mogtent pack` packs the tent once everyone is outside. You can type it inside and walk out. It also works from another zone. Pack before switching styles, quitting or disabling the mod.
 
@@ -75,13 +77,17 @@ The three nation tents use 2048 × 2048 texture sheets for sharper rugs and bann
 
 Check the ramp seam at different pitches, rotate the camera on the way down, and check the rug patterns up close. Try moving and packing each style. Leave the zone, come back and check that the floor, tent and ramp line up. **The ramp can still leave a gap on some terrain.** If you see it, use `/mogcamp` at the ramp edge and again at the deck lip. Include the style, coordinates, facing and a screenshot in [a report](https://github.com/35MillInteractive/mog-tent/issues). Remove personal details from logs before sharing.
 
+## If the game freezes near a camp
+
+On one PC the picture froze and the graphics driver restarted, every time with XIris on its default look, and also before the Mog Camp existed. The exact cause is not known yet. Type `/xiris` and turn on **Sun & Moon Shadows** and **Enhanced Sun & Moon Lighting**; we have not seen the freeze with those on. If it still happens, type `/mogcamp fire off` and [tell us](https://github.com/35MillInteractive/mog-tent/issues).
+
 ## Compatibility and removal
 
 Works with XI Forever Offline v0.4.28 and v0.5.7. Mog Tent installs a plugin for Ashita (**MogCamp.dll**), a script for your local server, its own art, and two small text files with campfire scenes for Squad Chatter. It adds one marked `/load MogCamp` line to Forever's startup script and takes it out again when you turn the mod off. No complete game files are included in the download, and your original game files stay unchanged. The tent uses 14 model slots, so other mods that use the same ones can conflict.
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Version 0.3.8 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Version 0.3.14 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
 
 ## License
 
