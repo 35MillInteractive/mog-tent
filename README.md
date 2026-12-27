@@ -2,16 +2,18 @@
 
 Pitch a furnished tent in 26 fields, from Ronfaure to Xarcabard and the Altepa deserts, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.3.14)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.4.0)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.3.14
+## Version 0.4.0
 
-- **A puff of smoke with bursting stars**, and a Moogle sound, when you set up, move or pack the tent or the Mog Camp.
-- **Firelight switch:** `/mogcamp fire off` and `/mogcamp fire on`, for the tent and the Mog Camp. It is on unless you turn it off.
-- **The Hungry Hearth takes more:** geodes and seven more monster drops, when you trade them in.
-- **The Mog Camp:** `!mogtent camp` sets up a small camp for tight spots: a fire, five cushions and all five stations, right on the ground. Nobody has to step aside. One camp at a time, tent or Mog Camp.
+- **Tents are real spells now.** Find them under **Magic > Trust**: seven tents, the Mog Camp, Move Camp and Pack Up.
+- **Meet the Mog Tent Moogle** near Home Point #1 in Southern San d'Oria, Bastok Markets, Windurst Woods and Lower Jeuno. It teaches Cozy Tent, Move Camp and Pack Up for 100 gil. The other tents and the Mog Camp are taught at the Camp Desk inside your tent, for Camp Points.
+- **Every camp uses a supply, and Pack Up always gives it back.** The Moogle sells them.
+- **No time limit.** Your camp stands as long as you like.
+
+After updating, everyone learns their tents anew. Camp Points and station choices are kept.
 
 The tent and the Mog Camp stand in 26 fields:
 
@@ -34,36 +36,54 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - **Camp Desk:** choose which squad mate works where.
 - **Camp talk** with [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) or newer.
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.3.14 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.4.0 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets everything up. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.3.14.
-4. Stand on foot, face open and fairly level ground, and type a command below. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
-5. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
+3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.4.0.
+4. Visit the Mog Tent Moogle, learn Cozy Tent for 100 gil and buy a supply or two.
+5. In a field, stand on foot, face open and fairly level ground, and cast **Cozy Tent** under Magic > Trust. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
+6. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
 
-| Style | Command | Also accepts |
+| Spell | Learn it for | Command, if you prefer typing |
 |---|---|---|
-| Cozy | `!mogtent` | `cozy` |
-| Frostveil | `!mogtent frost` | `frostveil` |
-| Briarwood | `!mogtent briar` | `briarwood` |
-| Rosecourt | `!mogtent rose` | `rosecourt` |
-| Bastok | `!mogtent bastok` | `bast` |
-| Windurst | `!mogtent windy` | `windurst` |
-| San d'Oria | `!mogtent sandy` | `sandoria`, `san` |
-| Mog Camp (small) | `!mogtent camp` | |
+| Cozy Tent, with Move Camp and Pack Up | 100 gil, Mog Tent Moogle | `!mogtent`, `!mogtent move`, `!mogtent pack` |
+| Frostveil Tent | 100 Camp Points | `!mogtent frost` |
+| Briarwood Tent | 100 Camp Points | `!mogtent briar` |
+| Rosecourt Tent | 100 Camp Points | `!mogtent rose` |
+| Mog Camp (small) | 100 Camp Points | `!mogtent camp` |
+| Bastok Tent | 300 Camp Points | `!mogtent bastok` |
+| Windurst Tent | 300 Camp Points | `!mogtent windy` |
+| San d'Oria Tent | 300 Camp Points | `!mogtent sandy` |
 
-**One tent at a time.** Camp lasts one Vana'diel day (57 minutes 36 seconds). Only the owner can change the camp.
+The commands follow the same rules as the spells: you need to know the spell and carry a supply.
 
-- `!mogtent move` puts the current tent up again in front of you. Stand outside the old camp first.
+## Supplies
+
+A **Mog Tent Supply** costs 250 gil. With Altonis 6.4.3 or newer there is also a **Mog Camp Supply** for the Mog Camp, for 100 gil.
+
+| What happens | Your supply |
+|---|---|
+| You use Pack Up | Comes back, always |
+| You use Move Camp | Stays in use, costs nothing |
+| You die and return to your Home Point | Your squad packs up and it comes back |
+| You die and get raised | Nothing changes, the camp still stands |
+| The server restarts, or you are logged off for a long time | Comes back at your next login if the camp is gone |
+| **You leave the zone alive without packing** | **Lost, together with the camp** |
+
+If your bag is full, the supply is kept safe until there is room.
+
+**One tent at a time.** Only the owner can change the camp.
+
+- **Move Camp** puts the camp up again in front of you. Stand outside the old one first.
+- **Pack Up** packs once everyone is outside. You can cast it inside and walk out. Pack before switching styles, quitting or disabling the mod.
 - `!mogtent cancel` stops a tent that is not up yet.
 - `!mogtent points` shows your Camp Points. `!mogtent desk` opens the Camp Desk.
 - `/mogcamp light 150` sets the campfire's brightness, from 0 to 400. Normal is 100.
 - `/mogcamp fire off` turns the firelight off, `/mogcamp fire on` turns it back on. The game remembers it.
 - `!mogtent status` checks the active camp and requests a sync.
-- `!mogtent pack` packs the tent once everyone is outside. You can type it inside and walk out. It also works from another zone. Pack before switching styles, quitting or disabling the mod.
 
 ## Nation interiors
 
@@ -87,7 +107,7 @@ Works with XI Forever Offline v0.4.28 and v0.5.7. Mog Tent installs a plugin for
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Version 0.3.14 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Version 0.4.0 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
 
 ## License
 
