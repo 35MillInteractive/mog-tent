@@ -1,19 +1,17 @@
 # Mog Tent
 
-Pitch a furnished tent in 26 fields, from Ronfaure to Xarcabard and the Altepa deserts, bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
+Pitch a furnished tent in 26 fields, from Ronfaure to Xarcabard and the Altepa deserts, or set up a small Mog Camp in eleven dungeons. Bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.4.0)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.4.1)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.4.0
+## Version 0.4.1
 
-- **Tents are real spells now.** Find them under **Magic > Trust**: seven tents, the Mog Camp, Move Camp and Pack Up.
-- **Meet the Mog Tent Moogle** near Home Point #1 in Southern San d'Oria, Bastok Markets, Windurst Woods and Lower Jeuno. It teaches Cozy Tent, Move Camp and Pack Up for 100 gil. The other tents and the Mog Camp are taught at the Camp Desk inside your tent, for Camp Points.
-- **Every camp uses a supply, and Pack Up always gives it back.** The Moogle sells them.
-- **No time limit.** Your camp stands as long as you like.
+- **The Mog Camp goes underground.** Set it up in eleven dungeons: Korroloka Tunnel, King Ranperre's Tomb, Dangruf Wadi, Inner and Outer Horutoto Ruins, Ordelle's Caves, The Eldieme Necropolis, Gusgen Mines, Crawlers' Nest, Maze of Shakhrami and Garlaige Citadel. Tents are too big for them.
+- **A hand for stuck squad mates.** If someone gets caught on uneven dungeon ground near the camp, the camp sets them back in the right place.
 
-After updating, everyone learns their tents anew. Camp Points and station choices are kept.
+New in 0.4.0: tents are spells under **Magic > Trust**, the Mog Tent Moogle teaches and sells supplies, Pack Up always gives your supply back, and there is no time limit.
 
 The tent and the Mog Camp stand in 26 fields:
 
@@ -24,7 +22,7 @@ The tent and the Mog Camp stand in 26 fields:
 - West and East Ronfaure, North and South Gustaberg, West and East Sarutabaruta
 - La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula and Qufim Island
 
-**Neither protects you from monsters.** Many of these fields are dangerous. Look around before you set up camp.
+**Neither protects you from monsters.** Many of these places are dangerous, dungeons above all. Look around before you set up camp.
 
 Older versions are described on the [releases page](https://github.com/35MillInteractive/mog-tent/releases).
 
@@ -36,13 +34,13 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - **Camp Desk:** choose which squad mate works where.
 - **Camp talk** with [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) or newer.
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.4.0 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.4.1 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets everything up. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.4.0.
+3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.4.1.
 4. Visit the Mog Tent Moogle, learn Cozy Tent for 100 gil and buy a supply or two.
 5. In a field, stand on foot, face open and fairly level ground, and cast **Cozy Tent** under Magic > Trust. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
 6. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
@@ -107,7 +105,7 @@ Works with XI Forever Offline v0.4.28 and v0.5.7. Mog Tent installs a plugin for
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Version 0.4.0 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Version 0.4.1 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
 
 ## License
 
