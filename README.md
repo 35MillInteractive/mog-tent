@@ -2,11 +2,15 @@
 
 Pitch a furnished tent in 26 fields, from Ronfaure to Xarcabard and the Altepa deserts, or set up a small Mog Camp in eleven dungeons. Bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.4.1)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.4.2)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.4.1
+## Version 0.4.2
+
+- **Rest by the fire.** Use `/heal` inside your tent or at the Mog Camp and your HP and MP fill up in about 15 seconds. Your squad recovers with you. It works only out of combat, and a disease, plague or curse blocks it as with normal resting.
+
+New in 0.4.1:
 
 - **The Mog Camp goes underground.** Set it up in eleven dungeons: Korroloka Tunnel, King Ranperre's Tomb, Dangruf Wadi, Inner and Outer Horutoto Ruins, Ordelle's Caves, The Eldieme Necropolis, Gusgen Mines, Crawlers' Nest, Maze of Shakhrami and Garlaige Citadel. Tents are too big for them.
 - **A hand for stuck squad mates.** If someone gets caught on uneven dungeon ground near the camp, the camp sets them back in the right place.
@@ -34,13 +38,13 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - **Camp Desk:** choose which squad mate works where.
 - **Camp talk** with [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) or newer.
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.4.1 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.4.2 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets everything up. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.4.1.
+3. Start the server and game normally and enter one of the 26 fields above. The MogCamp startup message says 0.4.2.
 4. Visit the Mog Tent Moogle, learn Cozy Tent for 100 gil and buy a supply or two.
 5. In a field, stand on foot, face open and fairly level ground, and cast **Cozy Tent** under Magic > Trust. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
 6. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
@@ -105,7 +109,7 @@ Works with XI Forever Offline v0.4.28 and v0.5.7. Mog Tent installs a plugin for
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Version 0.4.1 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Version 0.4.2 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
 
 ## License
 
