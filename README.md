@@ -1,12 +1,32 @@
 # Mog Tent
 
-Pitch a furnished tent in 57 fields across Vana'diel, or set up a small Mog Camp in 38 dungeons. Bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
+Pitch a furnished tent in 61 fields across Vana'diel, or set up a small Mog Camp in 40 dungeons. Bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.5.0)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.6.0)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.5.0
+## Version 0.6.0
+
+### New places in 0.6.0
+
+| Area | Tents and Mog Camp | Mog Camp only |
+|---|---|---|
+| Al'Tu'Lia | Ru'Aun Gardens | Ve'Lugannon Palace, The Shrine of Ru'Avitau |
+| Escha | Escha - Zi'Tah, Escha - Ru'Aun | |
+| Reisenjima | Reisenjima | |
+
+That makes 61 fields and 40 dungeons.
+
+- **A Festival tent for Reisenjima.** Every tent spell you know brings a red and gold tent with paper lanterns, folding screens and blossom cushions there. The Mog Camp has a matching set.
+- **Black and white in Escha.** In both Escha zones your tent and Mog Camp come in black and white, around a warm fire.
+- **Your camp waits for you.** Close the game with your camp still up, log back in at the same place, and it is there again. If it cannot come back, your supply is returned.
+- **More to burn in the Hungry Hearth:** Almonds, Zincite, Mercury, Scarlet Stones and Gnat Wings.
+- **Slopes:** a squad mate who gets stuck on a rough slope in front of the ramp now gets a hand.
+
+In part of Reisenjima only the Mog Camp works. If a tent says you are too close to the zone edge, use the Mog Camp.
+
+New in 0.5.0:
 
 - **Camp across the expansions.** Tents and the Mog Camp work in 31 new fields, and the Mog Camp in 27 new dungeons.
 - **More Moogles.** The Mog Tent Moogle now stands in fourteen places.
@@ -62,13 +82,13 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - **Camp Desk:** choose which squad mate works where.
 - **Camp talk** with [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) or newer.
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.5.0 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.6.0 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets everything up. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter one of the fields above. The MogCamp startup message says 0.5.0.
+3. Start the server and game normally and enter one of the fields above. The MogCamp startup message says 0.6.0.
 4. Visit the Mog Tent Moogle, learn Cozy Tent for 100 gil and buy a supply or two.
 5. In a field, stand on foot, face open and fairly level ground, and cast **Cozy Tent** under Magic > Trust. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
 6. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
@@ -96,7 +116,7 @@ A **Mog Tent Supply** costs 250 gil. With Altonis 6.4.3 or newer there is also a
 | You use Move Camp | Stays in use, costs nothing |
 | You die and return to your Home Point | Your squad packs up and it comes back |
 | You die and get raised | Nothing changes, the camp still stands |
-| The server restarts, or you are logged off for a long time | Comes back at your next login if the camp is gone |
+| You close the game with your camp up | The camp is there again when you log back in at the same place. If it cannot come back, the supply does |
 | **You leave the zone alive without packing** | **Lost, together with the camp** |
 
 If your bag is full, the supply is kept safe until there is room.
@@ -104,7 +124,7 @@ If your bag is full, the supply is kept safe until there is room.
 **One tent at a time.** Only the owner can change the camp.
 
 - **Move Camp** puts the camp up again in front of you. Stand outside the old one first.
-- **Pack Up** packs once everyone is outside. You can cast it inside and walk out. Pack before switching styles, quitting or disabling the mod.
+- **Pack Up** packs once everyone is outside. You can cast it inside and walk out. Pack before switching styles, updating or disabling the mod.
 - `!mogtent cancel` stops a tent that is not up yet.
 - `!mogtent points` shows your Camp Points. `!mogtent desk` opens the Camp Desk.
 - `/mogcamp light 150` sets the campfire's brightness, from 0 to 400. Normal is 100.
@@ -129,11 +149,11 @@ On one PC the picture froze and the graphics driver restarted, every time with X
 
 ## Compatibility and removal
 
-Works with XI Forever Offline v0.4.28 and v0.5.7. Mog Tent installs a plugin for Ashita (**MogCamp.dll**), a script for your local server, its own art, and two small text files with campfire scenes for Squad Chatter. It adds one marked `/load MogCamp` line to Forever's startup script and takes it out again when you turn the mod off. No complete game files are included in the download, and your original game files stay unchanged. The tent uses 14 model slots, so other mods that use the same ones can conflict.
+Works with XI Forever Offline v0.4.28 and v0.5.7. Mog Tent installs a plugin for Ashita (**MogCamp.dll**), a script for your local server, its own art, and two small text files with campfire scenes for Squad Chatter. It adds one marked `/load MogCamp` line to Forever's startup script and takes it out again when you turn the mod off. No complete game files are included in the download, and your original game files stay unchanged. Mog Tent uses 52 model slots, so other mods that use the same ones can conflict.
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Version 0.5.0 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Version 0.6.0 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
 
 ## License
 
