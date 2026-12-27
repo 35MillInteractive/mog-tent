@@ -2,11 +2,17 @@
 
 Pitch a furnished tent in 61 fields across Vana'diel, or set up a small Mog Camp in 40 dungeons. Bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.9.0)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.9.1)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.9.0
+## Version 0.9.1
+
+- **Works with Forever v0.5.8 and v0.5.9** as well as v0.4.28 and v0.5.7.
+- **Your campfire brightness is remembered.** Set it once with `/mogcamp light 200` (0 to 400, 100 is normal).
+- **Works together with HD texture packs.** Installing no longer stops with "Model overlay conflict" when you use a pack such as AshenbubsHD.
+
+New in 0.9.0:
 
 - **Reisenjima and Ru'Aun Gardens:** tents can be pitched there now. 0.6.0 refused them with "unexpected ground".
 - **Escha:** we recoloured the black and white tent and Mog Camp, because Escha's own light made them look blue. If yours still does, please send us a screenshot.
@@ -85,13 +91,13 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - **Camp Desk:** choose which squad mate works where.
 - **Camp talk** with [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) or newer.
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving from Forever v0.4.28 to v0.5.7? Update Mog Tent to 0.9.0 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving to a newer Forever? Update Mog Tent to 0.9.1 first, then update Forever.
 
 ## First camp
 
-1. Use XI Forever Offline v0.4.28 or v0.5.7 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
+1. Use XI Forever Offline v0.4.28, v0.5.7, v0.5.8 or v0.5.9 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets everything up. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter one of the fields above. The MogCamp startup message says 0.9.0.
+3. Start the server and game normally and enter one of the fields above. The MogCamp startup message says 0.9.1.
 4. Visit the Mog Tent Moogle, learn Cozy Tent for 100 gil and buy a supply or two.
 5. In a field, stand on foot, face open and fairly level ground, and cast **Cozy Tent** under Magic > Trust. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
 6. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
@@ -130,7 +136,7 @@ If your bag is full, the supply is kept safe until there is room.
 - **Pack Up** packs once everyone is outside. You can cast it inside and walk out. Pack before switching styles, updating or disabling the mod.
 - `!mogtent cancel` stops a tent that is not up yet.
 - `!mogtent points` shows your Camp Points. `!mogtent desk` opens the Camp Desk.
-- `/mogcamp light 150` sets the campfire's brightness, from 0 to 400. Normal is 100.
+- `/mogcamp light 150` sets the campfire's brightness, from 0 to 400. Normal is 100. The game remembers it.
 - `/mogcamp fire off` turns the firelight off, `/mogcamp fire on` turns it back on. The game remembers it.
 - `!mogtent status` checks the active camp and requests a sync.
 
@@ -148,15 +154,15 @@ Check the ramp seam at different pitches, rotate the camera on the way down, and
 
 ## If the game freezes near a camp
 
-On one PC the picture froze and the graphics driver restarted, every time with XIris on its default look, and also before the Mog Camp existed. The exact cause is not known yet. Type `/xiris` and turn on **Sun & Moon Shadows** and **Enhanced Sun & Moon Lighting**; we have not seen the freeze with those on. If it still happens, type `/mogcamp fire off` and [tell us](https://github.com/35MillInteractive/mog-tent/issues).
+**Don't run ReShade together with XIris.** On our test PC the picture froze seconds after the Mog Camp went up, every time with both on. With XIris 1.0.20 and no ReShade, the same camp ran fine. Close the game and rename ReShade's file, usually `dxgi.dll` next to XIris' `d3d8.dll`, to `dxgi.dll.off`. Update XIris too. An earlier version of this page suggested two XIris shadow settings; they don't prevent it. Still freezing? [Tell us](https://github.com/35MillInteractive/mog-tent/issues).
 
 ## Compatibility and removal
 
-Works with XI Forever Offline v0.4.28 and v0.5.7. Mog Tent installs a plugin for Ashita (**MogCamp.dll**), a script for your local server, its own art, and two small text files with campfire scenes for Squad Chatter. It adds one marked `/load MogCamp` line to Forever's startup script and takes it out again when you turn the mod off. No complete game files are included in the download, and your original game files stay unchanged. Mog Tent uses 52 model slots, so other mods that use the same ones can conflict.
+Works with XI Forever Offline v0.4.28, v0.5.7, v0.5.8 and v0.5.9. Mog Tent installs a plugin for Ashita (**MogCamp.dll**), a script for your local server, its own art, and two small text files with campfire scenes for Squad Chatter. It adds one marked `/load MogCamp` line to Forever's startup script and takes it out again when you turn the mod off. No complete game files are included in the download, and your original game files stay unchanged. Mog Tent uses 52 model slots, so other mods that use the same ones can conflict.
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Version 0.9.0 was tested on a Forever v0.5.7 test server and through a full update and PLAY on a copy of a played world. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Version 0.9.1 was tested on Forever v0.5.7, v0.5.8 and v0.5.9 test servers and through a full update and PLAY on a copy of a played world. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
 
 ## License
 
