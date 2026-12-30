@@ -1,12 +1,29 @@
 # Mog Tent
 
-Pitch a furnished tent in 61 fields across Vana'diel, or set up a small Mog Camp in 40 dungeons. Bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
+Pitch a furnished tent in 74 fields across Vana'diel, or set up a small Mog Camp in 78 dungeons. Bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.9.4)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.9.5)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.9.4
+## Version 0.9.5
+
+**51 new places to camp.** That makes 74 fields and 78 dungeons.
+
+| Area | Tents and Mog Camp | Mog Camp only |
+|---|---|---|
+| Abyssea | Konschtat, Tahrongi, La Theine, Attohwa, Misareaux, Vunkerl, Altepa, Uleguerand, Grauberg | |
+| Al'Taieu | Al'Taieu | Grand Palace of Hu'Xzoi, The Garden of Ru'Hmet |
+| Promyvion | | Holla, Dem, Mea, Vahzl |
+| Sky and far north | Ro'Maeve, Behemoth's Dominion, Valley of Sorrows | Dragon's Aery, Fei'Yin, Ranguemont Pass, Castle Zvahl Baileys, Castle Zvahl Keep, Castle Zvahl Keep [S] |
+| Beastman strongholds | | Ghelsba Outpost, Fort Ghelsba, Yughott Grotto, Palborough Mines, Giddeus, Beadeaux, Qulun Dome, Davoi, Monastic Cavern, Castle Oztroja, Altar Room |
+| Old dungeons | | Zeruhn Mines, Bostaunieux Oubliette, Toraimarai Canal, Delkfutt's Tower (Lower, Middle, Upper), The Boyahda Tree, Temple of Uggalepih, Den of Rancor, Sea Serpent Grotto, Kuftal Tunnel, Gustav Tunnel, Quicksand Caves, Ifrit's Cauldron, Labyrinth of Onzozo |
+
+- **Watch the clock in Abyssea.** When your visitor time runs out you are sent outside, and a camp you didn't pack stays behind with its supply. Use Pack Up before your time is over.
+- **Your squad has its own clock there too.** In Forever v0.5.10, a squad member steps outside about every five minutes, with or without a camp, then comes back and sits down again within about half a minute.
+- **Al'Taieu:** tents need dry land. Out on the water, use the Mog Camp.
+
+New in 0.9.4:
 
 **Your Moogle Magic has its own icons now.** All ten Mog Tent spells show their own little picture in the magic menu instead of the Trust icon.
 
@@ -107,13 +124,13 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - **Camp Desk:** choose which squad mate works where.
 - **Camp talk** with [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) or newer.
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving to a newer Forever? Update Mog Tent to 0.9.3 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving to a newer Forever? Update Mog Tent to 0.9.5 first, then update Forever.
 
 ## First camp
 
 1. Use XI Forever Offline v0.4.28, v0.5.7, v0.5.8, v0.5.9 or v0.5.10 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets everything up. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter one of the fields above. The MogCamp startup message says 0.9.3.
+3. Start the server and game normally and enter one of the fields above. The MogCamp startup message says 0.9.5.
 4. Visit the Mog Tent Moogle, learn Cozy Tent for 100 gil and buy a supply or two.
 5. In a field, stand on foot, face open and fairly level ground, and cast **Cozy Tent** under **Magic > Moogle Magic**. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
 6. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
@@ -178,7 +195,7 @@ Works with XI Forever Offline v0.4.28, v0.5.7, v0.5.8, v0.5.9 and v0.5.10. Mog T
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Version 0.9.3 was installed and started on test worlds with Forever v0.5.10, with and without Kingdom of Altonis. Installing and removing it was tested on v0.4.28, v0.5.7, v0.5.8 and v0.5.9 in 0.9.2. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Version 0.9.5 was updated from 0.9.3 and started on a copy of a played Forever v0.5.10 world with Kingdom of Altonis. Installing and removing it was tested on v0.4.28, v0.5.7, v0.5.8 and v0.5.9. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
 
 ## License
 
