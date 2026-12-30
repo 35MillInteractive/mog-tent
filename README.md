@@ -2,13 +2,19 @@
 
 Pitch a furnished tent in 61 fields across Vana'diel, or set up a small Mog Camp in 40 dungeons. Bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.9.3)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.9.4)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.9.3
+## Version 0.9.4
 
-**Works with Forever v0.5.10.** Nothing else changed.
+**Your Moogle Magic has its own icons now.** All ten Mog Tent spells show their own little picture in the magic menu instead of the Trust icon.
+
+![The new spell icons, together with the three Kupo spells from Mog Ride](previews/spell-icons.png)
+
+It also works next to [Mog Ride](https://github.com/35MillInteractive/mog-ride), our new balloon playtest.
+
+New in 0.9.3: works with Forever v0.5.10.
 
 New in 0.9.2:
 
