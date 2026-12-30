@@ -2,11 +2,15 @@
 
 Pitch a furnished tent in 61 fields across Vana'diel, or set up a small Mog Camp in 40 dungeons. Bring your squad inside and settle in around the fire. Choose from seven styles each time you make camp.
 
-**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.9.2)
+**Mods → Add from GitHub → `35MillInteractive/mog-tent`** · [Release notes and checksum](https://github.com/35MillInteractive/mog-tent/releases/tag/v0.9.3)
 
 ![Windurst tent with the fire and seating area](previews/Windurst.jpg)
 
-## Version 0.9.2
+## Version 0.9.3
+
+**Works with Forever v0.5.10.** Nothing else changed.
+
+New in 0.9.2:
 
 - **The Magic menu now says "Moogle Magic".** The button that said Trust, where your tent spells live, has a new name. Your spells and Trusts work the same as before. It changes the first time you press **PLAY** after updating.
 - **It follows your other mods.** With or without Kingdom of Altonis, the button fits the menu you already have. If it ever meets a menu file it doesn't know, it simply keeps saying Trust.
@@ -97,13 +101,13 @@ Older versions are described on the [releases page](https://github.com/35MillInt
 - **Camp Desk:** choose which squad mate works where.
 - **Camp talk** with [Squad Chatter 4.3.3](https://github.com/35MillInteractive/squad-chatter/releases/tag/v4.3.3) or newer.
 
-**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving to a newer Forever? Update Mog Tent to 0.9.2 first, then update Forever.
+**To update:** pack your tent (skip this on 0.2.12, which can freeze near the tent), close the game and servers, then use **Mods > Check for mod updates**. If the list looks the same, click **Refresh**. Moving to a newer Forever? Update Mog Tent to 0.9.3 first, then update Forever.
 
 ## First camp
 
-1. Use XI Forever Offline v0.4.28, v0.5.7, v0.5.8 or v0.5.9 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
+1. Use XI Forever Offline v0.4.28, v0.5.7, v0.5.8, v0.5.9 or v0.5.10 on Windows with the server and Ashita client on the same machine and Pivot configured. This experimental mod is for offline play only. Back up your kit before testing.
 2. Stop the game and servers. In Forever's **Mods** page, add the GitHub repository `35MillInteractive/mog-tent`. Confirm Mog Tent is on. The launcher sets everything up. Keep the standard sibling Ashita and server folders. Other tent prototypes must be off.
-3. Start the server and game normally and enter one of the fields above. The MogCamp startup message says 0.9.2.
+3. Start the server and game normally and enter one of the fields above. The MogCamp startup message says 0.9.3.
 4. Visit the Mog Tent Moogle, learn Cozy Tent for 100 gil and buy a supply or two.
 5. In a field, stand on foot, face open and fairly level ground, and cast **Cozy Tent** under **Magic > Moogle Magic**. Your squad steps aside by itself. If the tent says something is in the way, turn a little and try again.
 6. Walk up the ramp and enter. Eligible squadmates take the five cushions: first those with a station from the Camp Desk, then the rest. Leaving or drawing aggro releases them. They can settle again when the fight ends if you're still inside.
@@ -164,11 +168,11 @@ Check the ramp seam at different pitches, rotate the camera on the way down, and
 
 ## Compatibility and removal
 
-Works with XI Forever Offline v0.4.28, v0.5.7, v0.5.8 and v0.5.9. Mog Tent installs a plugin for Ashita (**MogCamp.dll**), a script for your local server, its own art, and two small text files with campfire scenes for Squad Chatter. It adds one marked `/load MogCamp` line to Forever's startup script and takes it out again when you turn the mod off. No complete game files are included in the download, and your original game files stay unchanged. Mog Tent uses 52 model slots, so other mods that use the same ones can conflict.
+Works with XI Forever Offline v0.4.28, v0.5.7, v0.5.8, v0.5.9 and v0.5.10. Mog Tent installs a plugin for Ashita (**MogCamp.dll**), a script for your local server, its own art, and two small text files with campfire scenes for Squad Chatter. It adds one marked `/load MogCamp` line to Forever's startup script and takes it out again when you turn the mod off. No complete game files are included in the download, and your original game files stay unchanged. Mog Tent uses 52 model slots, so other mods that use the same ones can conflict.
 
 To remove, pack the tent, shut down the game and servers, then disable Mog Tent in Mods. Keep the launcher's backups for rollback. If the client refuses a sync, check MogCamp output before trying again.
 
-Version 0.9.2 was updated from 0.9.1 and started on a copy of a played Forever v0.5.9 world, with and without Kingdom of Altonis. Installing and removing it was also tested on v0.4.28, v0.5.7 and v0.5.8. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
+Version 0.9.3 was installed and started on test worlds with Forever v0.5.10, with and without Kingdom of Altonis. Installing and removing it was tested on v0.4.28, v0.5.7, v0.5.8 and v0.5.9 in 0.9.2. Most of the newer fields and all dungeons still need confirmation in the real game. This is an unofficial community playtest. Use a normal character. Forever warns that playing with mods can permanently remove the shield on Hardcore or Randomized characters.
 
 ## License
 
